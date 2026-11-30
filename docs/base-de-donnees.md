@@ -14,7 +14,7 @@ clients 1 ───< ventes 1 ───< lignes_vente >─── 1 produits
 | `produits` | Le catalogue | référence unique, prix et stock positifs, TVA entre 0 et 100 |
 | `ventes` | Les commandes | numéro unique, statut `brouillon`, `validee` ou `annulee` ; numéro de facture unique une fois attribué (épisode 11) |
 | `lignes_vente` | Le détail de chaque vente | quantité > 0, un produit une seule fois par vente, suppression en cascade avec la vente |
-| `mouvements_stock` | L'historique des entrées et sorties | type `entree` ou `sortie`, quantité > 0 |
+| `mouvements_stock` | L'historique des entrées et sorties | type `entree` ou `sortie`, quantité > 0 ; auteur et stock après le mouvement (épisode 12) |
 | `compteurs_factures` | Le dernier numéro de facture de chaque année (épisode 11) | un compteur par année, jamais négatif |
 | `utilisateurs` | Les comptes de connexion (épisode 10) | e-mail unique, rôle contrôlé, empreinte du mot de passe uniquement |
 

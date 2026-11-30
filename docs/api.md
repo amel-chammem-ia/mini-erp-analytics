@@ -30,6 +30,10 @@ Toutes les routes, sauf `/api/health` et `/api/auth/connexion`, exigent l'en-tê
 | `POST` | `/api/ventes/{id}/valider` | Valider : sortie du stock, numéro de facture, vente figée | `ventes:valider` | 200 · 404 · 409 |
 | `POST` | `/api/ventes/{id}/annuler` | Annuler un brouillon | `ventes:ecrire` | 200 · 404 · 409 |
 | `GET` | `/api/ventes/{id}/facture.pdf` | Télécharger la facture PDF d'une vente validée | `ventes:lire` | 200 · 404 · 409 |
+| `POST` | `/api/stock/mouvements` | Entrée ou sortie de stock, datée, avec motif pour une sortie (épisode 12) | `stock:ecrire` | 201 · 404 · 409 · 422 |
+| `GET` | `/api/stock/mouvements` | Historique (filtres `produit_id`, `type_mouvement`), avec auteur et vente liée | `stock:lire` | 200 |
+| `GET` | `/api/stock/alertes` | Produits en rupture ou sous leur seuil, les plus urgents d'abord | `stock:lire` | 200 |
+| `GET` | `/api/stock/controle` | Écarts entre le stock et la somme des mouvements | `stock:lire` | 200 |
 | `GET` | `/api/statistiques/ca-par-mois` | Chiffre d'affaires HT par mois, ventes validées, en heure de Paris (épisode 9) | `statistiques:lire` | 200 |
 
 Une page de résultats a toujours la même forme :
@@ -60,6 +64,7 @@ Une page de résultats a toujours la même forme :
 - Un **produit** ne disparaît jamais : `DELETE` l'archive (`actif = false`). Il n'apparaît plus dans les listes, sauf avec `inclure_archives=true`, et `PATCH {"actif": true}` le réactive.
 - La recherche traite `%`, `_` et `[` comme des caractères ordinaires : chercher « 100% » ne renvoie pas tout.
 - Une **vente** se crée en brouillon. Prix et taux de TVA sont copiés du catalogue au moment de la commande : un changement de prix ne modifie pas une vente existante. Une vente validée est figée (épisode 11, voir [`factures.md`](factures.md)).
+- Le **stock** ne se modifie que par un mouvement, dans la même transaction (épisode 12, voir [`stock.md`](stock.md)).
 - Les **dates** sont enregistrées en UTC et renvoyées avec leur fuseau (`"2026-11-30T23:30:00Z"`). Les regroupements par mois se font en heure de Paris (épisode 9, voir [`debogage.md`](debogage.md)).
 
 ## Exemple
@@ -108,5 +113,7 @@ Le même appel une seconde fois répond `409` : `{"detail": "Un client utilise d
 | `backend/app/montants.py` | Calcul des totaux HT, TVA par taux, TTC, arrondi au centime (épisode 11) |
 | `backend/app/facture_pdf.py` | Génération de la facture PDF (épisode 11) |
 | `backend/app/routers/ventes.py` | Routes `/api/ventes` : commandes, validation, facture (épisode 11) |
-| `backend/tests/test_api_clients.py`, `test_api_produits.py`, `test_api_auth.py`, `test_api_ventes.py` | Tests de l'API, sur une base SQLite en mémoire |
-| `backend/tests/test_securite.py`, `test_droits.py`, `test_montants.py`, `test_facture_pdf.py` | Tests sans serveur ni base (épisodes 10 et 11) |
+| `backend/app/stock.py` | Règles du stock : niveaux, franchissement du seuil, registre (épisode 12) |
+| `backend/app/routers/stock.py` | Routes `/api/stock` : mouvements, alertes, contrôle (épisode 12) |
+| `backend/tests/test_api_clients.py`, `test_api_produits.py`, `test_api_auth.py`, `test_api_ventes.py`, `test_api_stock.py` | Tests de l'API, sur une base SQLite en mémoire |
+| `backend/tests/test_securite.py`, `test_droits.py`, `test_montants.py`, `test_facture_pdf.py`, `test_stock.py` | Tests sans serveur ni base (épisodes 10 à 12) |
