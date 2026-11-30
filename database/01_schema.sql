@@ -1,4 +1,4 @@
--- Mini-ERP Analytics · schéma de la base (épisode 7, utilisateurs : épisode 10, factures : épisode 11)
+-- Mini-ERP Analytics · schéma de la base (épisode 7, utilisateurs : 10, factures : 11, stock : 12)
 -- Relançable sans erreur : chaque objet n'est créé que s'il n'existe pas encore.
 
 -- Obligatoire pour l'index filtré de l'épisode 11 (sqlcmd le désactive par défaut).
@@ -107,6 +107,14 @@ CREATE TABLE dbo.utilisateurs (
     actif               BIT NOT NULL CONSTRAINT df_utilisateurs_actif DEFAULT 1,
     cree_le             DATETIME2(0) NOT NULL CONSTRAINT df_utilisateurs_cree_le DEFAULT SYSUTCDATETIME()
 );
+GO
+
+-- Épisode 12 · chaque mouvement de stock garde son auteur et le stock juste après (US-08).
+-- Ajouté après la table utilisateurs, pour que la clé étrangère trouve sa table.
+IF COL_LENGTH(N'dbo.mouvements_stock', N'utilisateur_id') IS NULL
+    ALTER TABLE dbo.mouvements_stock ADD
+        utilisateur_id  INT NULL CONSTRAINT fk_mouvements_utilisateur REFERENCES dbo.utilisateurs (id),
+        stock_apres     INT NULL CONSTRAINT ck_mouvements_stock_apres CHECK (stock_apres >= 0);
 GO
 
 -- Compteur des factures (épisode 11) -------------------------------------
