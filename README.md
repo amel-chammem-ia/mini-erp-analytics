@@ -58,7 +58,7 @@ L'IA écrit vite. Vous restez l'architecte et le garant de la qualité.
 | 9 | [Tests et débogage](https://youtu.be/hwKSpsUV6Wo) · un vrai bug de fuseau horaire corrigé | [`prompts/episode-09.md`](prompts/episode-09.md) |
 | 10 | [Connexion et rôles](https://youtu.be/mL-6Pc3gjxY) · mots de passe hachés, jeton signé, droits par rôle | [`prompts/episode-10.md`](prompts/episode-10.md) |
 | 11 | [Ventes et factures](https://youtu.be/FgNGGHJ_h7s) · totaux au centime, numéro de facture, facture PDF | [`prompts/episode-11.md`](prompts/episode-11.md) |
-| 12 | Stock et alertes · registre des mouvements, alertes au franchissement du seuil | [`prompts/episode-12.md`](prompts/episode-12.md) |
+| 12 | [Stock et alertes](https://youtu.be/IM8iLNvXPug) · registre des mouvements, alertes au franchissement du seuil | [`prompts/episode-12.md`](prompts/episode-12.md) |
 | 13 | L'interface React | à venir |
 | 14 | Les écrans métier | à venir |
 | 15 | Les analyses SQL | à venir |
