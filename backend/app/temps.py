@@ -29,3 +29,14 @@ def heure_metier(moment: datetime) -> datetime:
 def mois_metier(moment: datetime) -> str:
     """Le mois comptable « AAAA-MM » d'une date enregistrée en UTC."""
     return heure_metier(moment).strftime("%Y-%m")
+
+
+def saisie_vers_utc(moment: datetime) -> datetime:
+    """Une date saisie par un utilisateur, prête pour la base (épisode 12).
+
+    Sans fuseau, c'est une heure de Paris (celle de l'entrepôt) ; la base la reçoit en UTC,
+    sans fuseau, comme toutes les autres dates.
+    """
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=FUSEAU_METIER)
+    return moment.astimezone(UTC).replace(tzinfo=None)

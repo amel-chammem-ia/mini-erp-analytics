@@ -245,3 +245,73 @@ class VenteDetail(VenteResume):
     client_nom: str
     lignes: list[LigneVenteLecture]
     tva_par_taux: list[TvaLecture]
+    # Épisode 12 : à la validation, les produits qui viennent de passer sous leur seuil.
+    alertes_stock: list["AlerteStock"] = []
+
+
+# Stock (épisode 12) ------------------------------------------------------------
+NiveauStock = Literal["ok", "sous_seuil", "rupture"]
+
+
+class MouvementCreation(BaseModel):
+    """Entrée (réception) ou sortie manuelle (casse, perte, échantillon…).
+    Les sorties liées à une vente se font par la validation de la vente, jamais ici."""
+    model_config = ConfigDict(extra="forbid")
+
+    produit_id: Annotated[int, Field(ge=1)]
+    type_mouvement: Literal["entree", "sortie"]
+    quantite: Annotated[int, Field(ge=1, le=100_000)]
+    date_mouvement: datetime  # obligatoire (US-06). Sans fuseau : heure de Paris.
+    commentaire: Annotated[Texte, StringConstraints(max_length=200)] | None = None
+
+    @model_validator(mode="after")
+    def motif_des_sorties(self):
+        if self.type_mouvement == "sortie" and not self.commentaire:
+            raise ValueError("Une sortie manuelle doit indiquer son motif (casse, perte, échantillon…)")
+        return self
+
+
+class AlerteStock(BaseModel):
+    produit_id: int
+    reference: str
+    nom: str
+    stock_actuel: int
+    seuil_alerte: int
+    niveau: NiveauStock
+    manque: int
+
+
+class MouvementLecture(BaseModel):
+    id: int
+    produit_id: int
+    reference: str
+    type_mouvement: Literal["entree", "sortie"]
+    quantite: int
+    date_mouvement: HorodatageUTC
+    stock_apres: int | None
+    vente_id: int | None
+    numero_vente: str | None
+    utilisateur: str | None
+    commentaire: str | None
+
+
+class MouvementResultat(BaseModel):
+    mouvement: MouvementLecture
+    niveau: NiveauStock
+    alerte: AlerteStock | None  # renseignée seulement quand le stock vient de passer sous le seuil
+
+
+class EcartStock(BaseModel):
+    produit_id: int
+    reference: str
+    stock_actuel: int
+    stock_theorique: int
+    ecart: int
+
+
+class ControleStock(BaseModel):
+    produits_controles: int
+    ecarts: list[EcartStock]
+
+
+VenteDetail.model_rebuild()  # AlerteStock est défini après VenteDetail

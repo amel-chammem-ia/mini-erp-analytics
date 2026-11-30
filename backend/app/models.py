@@ -111,8 +111,13 @@ class MouvementStock(Base):
     date_mouvement: Mapped[datetime] = mapped_column(DateTime, server_default=func.current_timestamp())
     vente_id: Mapped[int | None] = mapped_column(ForeignKey("ventes.id"))
     commentaire: Mapped[str | None] = mapped_column(Unicode(200))
+    # Épisode 12 (US-08) : qui a fait le mouvement, et le stock juste après.
+    utilisateur_id: Mapped[int | None] = mapped_column(ForeignKey("utilisateurs.id"))
+    stock_apres: Mapped[int | None]
 
     produit: Mapped[Produit] = relationship()
+    vente: Mapped["Vente"] = relationship()          # peut être vide (mouvement manuel)
+    utilisateur: Mapped["Utilisateur"] = relationship()  # vide pour les données de test
 
 
 class CompteurFacture(Base):
