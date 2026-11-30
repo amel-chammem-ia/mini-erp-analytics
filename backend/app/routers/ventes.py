@@ -10,18 +10,20 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from ..acces import autoriser
 from ..config import get_settings
 from ..facture_pdf import FactureDocument, LigneFacture, Partie, generer_facture_pdf
-from ..models import Client, CompteurFacture, LigneVente, MouvementStock, Produit, Vente
+from ..models import Client, CompteurFacture, LigneVente, MouvementStock, Produit, Utilisateur, Vente
 from ..montants import LigneMontant, calculer_totaux, format_numero_facture
+from ..stock import manque, niveau, vient_de_passer_sous_le_seuil
 from ..schemas import Page, StatutVente, VenteCreation, VenteDetail, VenteResume
 from ..temps import heure_metier
 from .commun import TAILLE_MAX, TAILLE_PAR_DEFAUT, SessionDep, paginer
+from .stock import deplacer_stock
 
 router = APIRouter(prefix="/api/ventes", tags=["Ventes"])
 
@@ -147,24 +149,22 @@ def modifier_vente(vente_id: int, donnees: VenteCreation, session: SessionDep):
     return en_detail(charger(session, vente_id))
 
 
-@router.post("/{vente_id}/valider", response_model=VenteDetail, summary="Valider et facturer",
-             dependencies=[autoriser("ventes:valider")])
-def valider_vente(vente_id: int, session: SessionDep):
+@router.post("/{vente_id}/valider", response_model=VenteDetail, summary="Valider et facturer")
+def valider_vente(vente_id: int, session: SessionDep,
+                  utilisateur: Annotated[Utilisateur, autoriser("ventes:valider")]):
     """En une seule transaction : sortie du stock, numéro de facture, statut validé.
     Si une étape échoue, rien n'est enregistré, et aucun numéro de facture n'est consommé."""
     vente = charger(session, vente_id)
     exiger_brouillon(vente)
 
     # 1. Le stock : chaque sortie n'a lieu que si le stock suffit (UPDATE conditionnel, sûr à plusieurs).
-    ruptures = []
+    ruptures, sorties = [], []
     for ligne in lignes_triees(vente):
-        resultat = session.execute(
-            update(Produit)
-            .where(Produit.id == ligne.produit_id, Produit.stock_actuel >= ligne.quantite)
-            .values(stock_actuel=Produit.stock_actuel - ligne.quantite)
-            .execution_options(synchronize_session=False))
-        if resultat.rowcount != 1:
+        stock_apres = deplacer_stock(session, ligne.produit_id, "sortie", ligne.quantite)
+        if stock_apres is None:
             ruptures.append(ligne)
+        else:
+            sorties.append((ligne, stock_apres))
     if ruptures:
         session.rollback()
         details = ", ".join(f"{r.produit.reference} (demandé {r.quantite}, disponible {r.produit.stock_actuel})"
@@ -185,10 +185,17 @@ def valider_vente(vente_id: int, session: SessionDep):
     vente.facturee_le = maintenant
     vente.statut = "validee"
     appliquer_totaux(vente)
-    for ligne in lignes_triees(vente):
+    alertes = []
+    for ligne, stock_apres in sorties:
         session.add(MouvementStock(produit_id=ligne.produit_id, type_mouvement="sortie", quantite=ligne.quantite,
-                                   date_mouvement=maintenant, vente_id=vente.id,
-                                   commentaire=f"Facture {vente.numero_facture}"))
+                                   date_mouvement=maintenant, vente_id=vente.id, utilisateur_id=utilisateur.id,
+                                   stock_apres=stock_apres, commentaire=f"Facture {vente.numero_facture}"))
+        seuil = ligne.produit.seuil_alerte
+        # Épisode 12 : une alerte seulement si cette vente fait passer le produit sous son seuil.
+        if vient_de_passer_sous_le_seuil(stock_apres + ligne.quantite, stock_apres, seuil):
+            alertes.append({"produit_id": ligne.produit_id, "reference": ligne.produit.reference,
+                            "nom": ligne.produit.nom, "stock_actuel": stock_apres, "seuil_alerte": seuil,
+                            "niveau": niveau(stock_apres, seuil), "manque": manque(stock_apres, seuil)})
     try:
         session.commit()
     except IntegrityError:
@@ -196,7 +203,7 @@ def valider_vente(vente_id: int, session: SessionDep):
         raise HTTPException(status.HTTP_409_CONFLICT,
                             "Une autre validation est en cours : réessayez dans un instant") from None
     session.expire_all()
-    return en_detail(charger(session, vente_id))
+    return {**en_detail(charger(session, vente_id)), "alertes_stock": alertes}
 
 
 @router.post("/{vente_id}/annuler", response_model=VenteDetail, summary="Annuler un brouillon",
