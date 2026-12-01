@@ -61,7 +61,7 @@ L'IA écrit vite. Vous restez l'architecte et le garant de la qualité.
 | 11 | [Ventes et factures](https://youtu.be/FgNGGHJ_h7s) · totaux au centime, numéro de facture, facture PDF | [`prompts/episode-11.md`](prompts/episode-11.md) |
 | 12 | [Stock et alertes](https://youtu.be/IM8iLNvXPug) · registre des mouvements, alertes au franchissement du seuil | [`prompts/episode-12.md`](prompts/episode-12.md) |
 | 13 | [L'interface React](https://youtu.be/hc7HUu-2fv0) · connexion, menu selon les droits, session qui expire proprement | [`prompts/episode-13.md`](prompts/episode-13.md) |
-| 14 | Les écrans métier · clients, produits, ventes, stock : l'API calcule, un formulaire = un envoi | [`prompts/episode-14.md`](prompts/episode-14.md) |
+| 14 | [Les écrans métier](https://youtu.be/oW_MDKZxpfs) · clients, produits, ventes, stock : l'API calcule, un formulaire = un envoi | [`prompts/episode-14.md`](prompts/episode-14.md) |
 | 15 | Les analyses SQL | à venir |
 | 16 | Tableaux de bord | à venir |
 | 17 | Partage des analyses | à venir |
