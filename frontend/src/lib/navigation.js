@@ -16,6 +16,9 @@ export const PAGES = [
   { chemin: '/ventes', titre: 'Ventes', droit: 'ventes:lire' },
   { chemin: '/stock', titre: 'Stock', droit: 'stock:lire' },
   { chemin: '/utilisateurs', titre: 'Utilisateurs', droit: 'utilisateurs:gerer' },
+  // Pages hors menu (épisode 14) : elles allument l'entrée de leur parent dans le menu.
+  { chemin: '/ventes/nouvelle', titre: 'Nouvelle vente', droit: 'ventes:ecrire', parent: '/ventes' },
+  { chemin: '/ventes/:id', titre: 'Vente', droit: 'ventes:lire', parent: '/ventes' },
 ]
 
 export const LIBELLES_ROLES = {
@@ -34,8 +37,30 @@ export function cheminDepuisHash(hash) {
   return chemin === '' ? PAGE_ACCUEIL : chemin
 }
 
+/** La page d'une adresse, avec ses paramètres : '/ventes/12' → { …page Vente, params: { id: 12 } }. */
 export function trouverPage(chemin) {
-  return PAGES.find((page) => page.chemin === chemin) ?? null
+  const exacte = PAGES.find((page) => page.chemin === chemin)
+  if (exacte) return { ...exacte, params: {} }
+  const morceaux = String(chemin ?? '').split('/')
+  for (const page of PAGES.filter((p) => p.chemin.includes('/:'))) {
+    const modele = page.chemin.split('/')
+    if (modele.length !== morceaux.length) continue
+    const params = {}
+    const correspond = modele.every((m, i) => {
+      if (!m.startsWith(':')) return m === morceaux[i]
+      if (!/^[1-9]\d{0,9}$/.test(morceaux[i])) return false // un identifiant : entier positif
+      params[m.slice(1)] = Number(morceaux[i])
+      return true
+    })
+    if (correspond) return { ...page, params }
+  }
+  return null
+}
+
+/** L'entrée du menu à allumer : la page elle-même, ou son parent pour une page hors menu. */
+export function entreeDuMenu(chemin) {
+  const page = trouverPage(chemin)
+  return page ? (page.parent ?? page.chemin) : null
 }
 
 export function peutVoir(page, droits = []) {
@@ -44,7 +69,7 @@ export function peutVoir(page, droits = []) {
 
 /** Le menu d'un utilisateur : les pages qu'il a le droit d'ouvrir, dans l'ordre de PAGES. */
 export function menuPour(droits = []) {
-  return PAGES.filter((page) => peutVoir(page, droits))
+  return PAGES.filter((page) => !page.parent && peutVoir(page, droits))
 }
 
 /** 'ok', 'interdit' (la page existe mais le rôle ne suffit pas) ou 'introuvable'. */

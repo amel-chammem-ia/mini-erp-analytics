@@ -8,7 +8,9 @@ import {
   accesPage,
   cheminDepuisHash,
   destinationApresConnexion,
+  entreeDuMenu,
   menuPour,
+  trouverPage,
 } from './navigation.js'
 
 // Les droits tels que GET /api/auth/moi les renvoie (backend/app/droits.py).
@@ -70,6 +72,21 @@ test("chaque page demande un droit qui existe dans l'API", { skip: !existsSync(D
   for (const page of PAGES.filter((p) => p.droit !== null)) {
     assert.ok(connus.has(page.droit), `${page.chemin} : droit inconnu ${page.droit}`)
   }
+})
+
+test('les pages hors menu : une vente, une nouvelle vente (épisode 14)', () => {
+  const COMMERCIAL = ['clients:ecrire', 'clients:lire', 'produits:lire', 'ventes:lire']
+  assert.equal(accesPage('/ventes/12', VENDEUR), 'ok')
+  assert.equal(accesPage('/ventes/12', MAGASINIER), 'interdit')
+  assert.equal(accesPage('/ventes/nouvelle', VENDEUR), 'ok')
+  assert.equal(accesPage('/ventes/nouvelle', COMMERCIAL), 'interdit')
+  for (const faux of ['/ventes/abc', '/ventes/0', '/ventes/-3', '/ventes/12/34']) {
+    assert.equal(accesPage(faux, ADMINISTRATEUR), 'introuvable', faux)
+  }
+  assert.deepEqual(trouverPage('/ventes/12').params, { id: 12 })
+  assert.equal(entreeDuMenu('/ventes/12'), '/ventes')
+  assert.equal(entreeDuMenu('/ventes/nouvelle'), '/ventes')
+  assert.equal(entreeDuMenu('/stock'), '/stock')
 })
 
 test('jamais de redirection vers un autre site', () => {

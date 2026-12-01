@@ -22,11 +22,12 @@ export class ErreurApi extends Error {
   /**
    * @param {'reseau'|'session_expiree'|'identifiants'|'interdit'|'validation'|'trop_de_tentatives'|'serveur'|'requete'} type
    */
-  constructor(type, message, statut = null) {
+  constructor(type, message, statut = null, details = null) {
     super(message)
     this.name = 'ErreurApi'
     this.type = type
     this.statut = statut
+    this.details = details // pour un 422 : la liste brute de FastAPI, rangée par champ dans formulaire.js
   }
 }
 
@@ -57,8 +58,8 @@ async function lireCorps(reponse) {
 }
 
 export function creerApi({ fetch, lireJeton, surSessionExpiree }) {
-  async function requete(methode, chemin, corps, { sansJeton = false } = {}) {
-    const entetes = { Accept: 'application/json' }
+  async function requete(methode, chemin, corps, { sansJeton = false, fichier = false } = {}) {
+    const entetes = { Accept: fichier ? '*/*' : 'application/json' }
     if (corps !== undefined) entetes['Content-Type'] = 'application/json'
     const jeton = sansJeton ? null : lireJeton()
     if (jeton) entetes.Authorization = `Bearer ${jeton}`
@@ -74,6 +75,7 @@ export function creerApi({ fetch, lireJeton, surSessionExpiree }) {
       throw new ErreurApi('reseau', MESSAGES.reseau)
     }
 
+    if (reponse.ok && fichier) return reponse.blob()
     const donnees = await lireCorps(reponse)
     if (reponse.ok) return donnees
 
@@ -85,7 +87,7 @@ export function creerApi({ fetch, lireJeton, surSessionExpiree }) {
     }
     if (statut === 401) throw new ErreurApi('identifiants', detail ?? 'Identifiants incorrects', statut)
     if (statut === 403) throw new ErreurApi('interdit', detail ?? MESSAGES.interdit, statut)
-    if (statut === 422) throw new ErreurApi('validation', detail ?? 'Données invalides', statut)
+    if (statut === 422) throw new ErreurApi('validation', 'Certains champs sont à corriger.', statut, donnees?.detail ?? null)
     if (statut === 429) throw new ErreurApi('trop_de_tentatives', detail ?? 'Trop de tentatives', statut)
     if (statut >= 500) throw new ErreurApi('serveur', MESSAGES.serveur, statut)
     throw new ErreurApi('requete', detail ?? `Erreur ${statut}`, statut)
@@ -97,6 +99,8 @@ export function creerApi({ fetch, lireJeton, surSessionExpiree }) {
     put: (chemin, corps) => requete('PUT', chemin, corps),
     patch: (chemin, corps) => requete('PATCH', chemin, corps),
     supprimer: (chemin) => requete('DELETE', chemin),
+    /** Un fichier (la facture PDF) : le jeton part dans l'en-tête, jamais dans l'adresse. */
+    telecharger: (chemin) => requete('GET', chemin, undefined, { fichier: true }),
     /** La connexion part sans jeton : un 401 y veut dire « identifiants incorrects », pas « session expirée ». */
     connexion: (email, motDePasse) =>
       requete('POST', '/api/auth/connexion', { email, mot_de_passe: motDePasse }, { sansJeton: true }),

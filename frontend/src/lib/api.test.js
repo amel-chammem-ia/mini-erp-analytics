@@ -71,6 +71,27 @@ test("une erreur 500 ne montre pas les détails techniques à l'écran", async (
   await assert.rejects(client.get('/api/ventes'), { type: 'serveur', message: MESSAGES.serveur })
 })
 
+test('un 422 garde le détail de FastAPI pour le formulaire', async () => {
+  const detail = [{ type: 'missing', loc: ['body', 'commentaire'], msg: 'Field required' }]
+  const { client } = api(422, { detail })
+  const erreur = await client.post('/api/stock/mouvements', {}).catch((e) => e)
+  assert.equal(erreur.type, 'validation')
+  assert.equal(erreur.message, 'Certains champs sont à corriger.')
+  assert.deepEqual(erreur.details, detail)
+})
+
+test('la facture PDF arrive en fichier, avec le jeton dans l\'en-tête', async () => {
+  const appels = []
+  const fetch = async (chemin, options) => {
+    appels.push({ chemin, ...options })
+    return { ok: true, status: 200, blob: async () => 'PDF', text: async () => '' }
+  }
+  const client = creerApi({ fetch, lireJeton: () => 'jeton-de-test', surSessionExpiree: () => {} })
+  assert.equal(await client.telecharger('/api/ventes/7/facture.pdf'), 'PDF')
+  assert.equal(appels[0].headers.Authorization, 'Bearer jeton-de-test')
+  assert.equal(appels[0].chemin.includes('jeton'), false)
+})
+
 test('les erreurs de validation de FastAPI deviennent une phrase', () => {
   const corps = { detail: [{ loc: ['body', 'quantite'], msg: 'Input should be greater than 0' }, { loc: ['body'], msg: 'Field required' }] }
   assert.equal(messageDepuisDetail(corps), 'quantite : Input should be greater than 0 ; Field required')
