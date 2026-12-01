@@ -35,8 +35,9 @@ docker compose exec api python -m app.creer_admin admin@votre-entreprise.fr "Pr�
 - Interface : http://localhost:5173
 - API : http://localhost:8000/api/health (documentation : http://localhost:8000/docs)
 - Tests de l'API : `docker compose exec api pytest`
+- Tests de l'interface : `docker compose exec web npm test`
 
-Le premier lancement télécharge les images (celle de SQL Server dépasse 1 Go) : comptez quelques minutes. Au démarrage, le service `db-init` crée la base `MiniERP` et charge des données de test fictives. L'architecture est décrite dans [`docs/architecture.md`](docs/architecture.md), la base dans [`docs/base-de-donnees.md`](docs/base-de-donnees.md), l'API dans [`docs/api.md`](docs/api.md), la méthode de test et de débogage dans [`docs/debogage.md`](docs/debogage.md), la connexion et les droits par rôle dans [`docs/droits.md`](docs/droits.md), les ventes et les factures dans [`docs/factures.md`](docs/factures.md), le stock et ses alertes dans [`docs/stock.md`](docs/stock.md).
+Le premier lancement télécharge les images (celle de SQL Server dépasse 1 Go) : comptez quelques minutes. Au démarrage, le service `db-init` crée la base `MiniERP` et charge des données de test fictives. L'architecture est décrite dans [`docs/architecture.md`](docs/architecture.md), la base dans [`docs/base-de-donnees.md`](docs/base-de-donnees.md), l'API dans [`docs/api.md`](docs/api.md), la méthode de test et de débogage dans [`docs/debogage.md`](docs/debogage.md), la connexion et les droits par rôle dans [`docs/droits.md`](docs/droits.md), les ventes et les factures dans [`docs/factures.md`](docs/factures.md), le stock et ses alertes dans [`docs/stock.md`](docs/stock.md), l'interface dans [`docs/interface.md`](docs/interface.md).
 
 ## La méthode : le cycle du développeur prompt engineer
 
@@ -59,7 +60,7 @@ L'IA écrit vite. Vous restez l'architecte et le garant de la qualité.
 | 10 | [Connexion et rôles](https://youtu.be/mL-6Pc3gjxY) · mots de passe hachés, jeton signé, droits par rôle | [`prompts/episode-10.md`](prompts/episode-10.md) |
 | 11 | [Ventes et factures](https://youtu.be/FgNGGHJ_h7s) · totaux au centime, numéro de facture, facture PDF | [`prompts/episode-11.md`](prompts/episode-11.md) |
 | 12 | [Stock et alertes](https://youtu.be/IM8iLNvXPug) · registre des mouvements, alertes au franchissement du seuil | [`prompts/episode-12.md`](prompts/episode-12.md) |
-| 13 | L'interface React | à venir |
+| 13 | L'interface React · connexion, menu selon les droits, session qui expire proprement | [`prompts/episode-13.md`](prompts/episode-13.md) |
 | 14 | Les écrans métier | à venir |
 | 15 | Les analyses SQL | à venir |
 | 16 | Tableaux de bord | à venir |
