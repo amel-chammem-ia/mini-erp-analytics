@@ -60,7 +60,7 @@ L'IA écrit vite. Vous restez l'architecte et le garant de la qualité.
 | 10 | [Connexion et rôles](https://youtu.be/mL-6Pc3gjxY) · mots de passe hachés, jeton signé, droits par rôle | [`prompts/episode-10.md`](prompts/episode-10.md) |
 | 11 | [Ventes et factures](https://youtu.be/FgNGGHJ_h7s) · totaux au centime, numéro de facture, facture PDF | [`prompts/episode-11.md`](prompts/episode-11.md) |
 | 12 | [Stock et alertes](https://youtu.be/IM8iLNvXPug) · registre des mouvements, alertes au franchissement du seuil | [`prompts/episode-12.md`](prompts/episode-12.md) |
-| 13 | L'interface React · connexion, menu selon les droits, session qui expire proprement | [`prompts/episode-13.md`](prompts/episode-13.md) |
+| 13 | [L'interface React](https://youtu.be/hc7HUu-2fv0) · connexion, menu selon les droits, session qui expire proprement | [`prompts/episode-13.md`](prompts/episode-13.md) |
 | 14 | Les écrans métier | à venir |
 | 15 | Les analyses SQL | à venir |
 | 16 | Tableaux de bord | à venir |
