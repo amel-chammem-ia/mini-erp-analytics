@@ -214,8 +214,8 @@ button.secondaire {
 }
 
 .page {
-  padding: 40px 32px;
-  max-width: 1000px;
+  padding: 32px;
+  max-width: 1160px;
 }
 
 .sous-titre {
@@ -294,4 +294,387 @@ button.secondaire {
   margin: 2px 0 0;
   color: var(--rouge);
   font-size: 14px;
+}
+
+/* Écrans métier (épisode 14) */
+h2 {
+  margin: 28px 0 12px;
+  font-size: 20px;
+}
+
+.titre-page {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.titre-page h1 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.fil {
+  margin: 0 0 8px;
+  color: var(--gris);
+  font-size: 14px;
+}
+
+.barre-outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.recherche {
+  display: flex;
+  gap: 8px;
+}
+
+.recherche input,
+.formulaire input,
+.formulaire select,
+.barre-outils select {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.recherche input {
+  width: 280px;
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gris);
+  font-size: 14px;
+}
+
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+.tableau th {
+  padding: 12px 14px;
+  text-align: left;
+  background: #f0f1f8;
+  color: var(--gris);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.tableau td {
+  padding: 12px 14px;
+  border-top: 1px solid var(--bord);
+}
+
+.tableau tr.cliquable {
+  cursor: pointer;
+}
+
+.tableau tr.cliquable:hover td {
+  background: #f7f7fd;
+}
+
+.nombre {
+  text-align: right !important;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fort {
+  font-weight: 600;
+}
+
+.mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 13px;
+}
+
+.discret {
+  color: var(--gris);
+  font-size: 13px;
+}
+
+.vide {
+  text-align: center;
+  color: var(--gris);
+  padding: 28px !important;
+}
+
+.plus {
+  color: var(--vert);
+  font-weight: 700;
+}
+
+.moins {
+  color: var(--rouge);
+  font-weight: 700;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge.vert {
+  background: #e3f6ec;
+  color: #1d7a4b;
+}
+
+.badge.orange {
+  background: #fdf0de;
+  color: #9a5a0b;
+}
+
+.badge.rouge {
+  background: #fdecec;
+  color: #a12b29;
+}
+
+.badge.gris {
+  background: #eceef6;
+  color: #4d5275;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  color: var(--gris);
+  font-size: 14px;
+}
+
+.pagination button,
+.recherche button {
+  padding: 8px 14px;
+}
+
+button.lien {
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+button.fermer {
+  padding: 4px 10px;
+  background: none;
+  color: var(--gris);
+  font-size: 26px;
+  line-height: 1;
+}
+
+/* Formulaires */
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formulaire.large {
+  max-width: 760px;
+  margin-bottom: 20px;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.champ label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.champ.en-erreur input,
+.champ.en-erreur select {
+  border-color: var(--rouge);
+  outline-color: var(--rouge);
+}
+
+.erreur-champ {
+  margin: 0;
+  color: #a12b29;
+  font-size: 13px;
+}
+
+.aide {
+  margin: 0;
+  color: var(--gris);
+  font-size: 13px;
+}
+
+.ligne-champs,
+.ajout-ligne {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.ajout-ligne .champ:first-child {
+  flex: 3;
+}
+
+.pied-formulaire {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.carte-formulaire {
+  padding: 22px;
+  background: #fff;
+  border: 1px solid var(--bord);
+  border-radius: 16px;
+}
+
+.carte-formulaire h2 {
+  margin: 0;
+}
+
+.deux-colonnes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.voile {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(31, 35, 64, 0.35);
+}
+
+.panneau {
+  width: 440px;
+  max-width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px 28px;
+  background: #fff;
+  box-shadow: -12px 0 40px rgba(31, 35, 64, 0.15);
+}
+
+.panneau-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.panneau-entete h2 {
+  margin: 0;
+}
+
+/* Détail d'une vente */
+.infos {
+  display: flex;
+  gap: 40px;
+  margin: 0 0 20px;
+}
+
+.infos dt {
+  color: var(--gris);
+  font-size: 13px;
+}
+
+.infos dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+.totaux {
+  margin: 16px 0 0 auto;
+  min-width: 360px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.totaux th {
+  padding: 8px 16px 8px 0;
+  text-align: left;
+  font-weight: 500;
+  color: var(--gris);
+}
+
+.totaux td {
+  padding: 8px 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.totaux .ttc th,
+.totaux .ttc td {
+  border-top: 2px solid var(--encre);
+  color: var(--encre);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.alertes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alertes li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--bord);
+  border-left: 4px solid var(--orange);
+  border-radius: 10px;
+}
+
+.alertes li.rupture {
+  border-left-color: var(--rouge);
+}
+
+/* Écrans plus étroits : une seule colonne, et les tableaux défilent au lieu de déborder. */
+@media (max-width: 1180px) {
+  .deux-colonnes {
+    grid-template-columns: 1fr;
+  }
+}
+
+.page {
+  min-width: 0;
+  overflow-x: auto;
 }
