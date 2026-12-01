@@ -4,7 +4,7 @@ export function EnConstruction({ titre }) {
   return (
     <>
       <h1>{titre}</h1>
-      <p className="sous-titre">Cet écran arrive dans l'épisode 14.</p>
+      <p className="sous-titre">Cet écran arrive dans un prochain épisode. En attendant, les comptes se gèrent par l'API (POST /api/utilisateurs).</p>
     </>
   )
 }
