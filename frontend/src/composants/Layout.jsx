@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 import { allerA } from '../hooks/useChemin.js'
-import { LIBELLES_ROLES, PAGE_ACCUEIL, menuPour, trouverPage } from '../lib/navigation.js'
+import { LIBELLES_ROLES, PAGE_ACCUEIL, entreeDuMenu, menuPour, trouverPage } from '../lib/navigation.js'
 import { useSession } from '../session/SessionContext.jsx'
 
 /** Le cadre de l'application : le menu à gauche (selon les droits), l'en-tête, la page. */
@@ -9,6 +9,7 @@ export default function Layout({ chemin, children }) {
   const { utilisateur, seDeconnecter } = useSession()
   const menu = menuPour(utilisateur.droits)
   const titre = trouverPage(chemin)?.titre ?? 'Page introuvable'
+  const active = entreeDuMenu(chemin)
 
   useEffect(() => {
     document.title = `${titre} · Mini-ERP Analytics`
@@ -29,7 +30,7 @@ export default function Layout({ chemin, children }) {
           <ul>
             {menu.map((page) => (
               <li key={page.chemin}>
-                <a href={`#${page.chemin}`} aria-current={page.chemin === chemin ? 'page' : undefined}>
+                <a href={`#${page.chemin}`} aria-current={page.chemin === active ? 'page' : undefined}>
                   {page.titre}
                 </a>
               </li>
