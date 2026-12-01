@@ -17,15 +17,31 @@ frontend/src/
 ├── lib/                       modules purs, testés sans navigateur (node --test)
 │   ├── session.js             le jeton et son heure d'expiration (sessionStorage)
 │   ├── navigation.js          les pages, le droit de chacune, le menu d'un rôle
-│   └── api.js                 le client API : jeton, 401, 403, messages d'erreur
+│   ├── api.js                 le client API : jeton, 401, 403, messages d'erreur, fichiers
+│   ├── format.js              montants et dates : mise en forme sans calcul (épisode 14)
+│   ├── formulaire.js          un envoi à la fois, erreurs 422 rangées par champ (épisode 14)
+│   └── commande.js            la commande en cours de saisie, adresses de recherche (épisode 14)
 ├── session/SessionContext.jsx la session partagée : connexion, déconnexion, expiration
-├── hooks/useChemin.js         le routeur minimal par l'ancre (#/clients)
-├── composants/Layout.jsx      le menu à gauche, l'en-tête, la page
+├── hooks/
+│   ├── useChemin.js           le routeur minimal par l'ancre (#/clients)
+│   ├── useDonnees.js          charger une adresse de l'API et la recharger
+│   └── useEnvoi.js            un formulaire = un envoi
+├── composants/
+│   ├── Layout.jsx             le menu à gauche, l'en-tête, la page
+│   └── Formulaires.jsx        champ avec son erreur, pagination, panneau, recherche
 └── pages/
     ├── Connexion.jsx
     ├── Accueil.jsx            état de l'API et de la base, alertes de stock si le rôle les voit
+    ├── Clients.jsx            liste, recherche, création et modification (épisode 14)
+    ├── Produits.jsx           catalogue, niveau de stock, création et modification
+    ├── Ventes.jsx             liste des ventes
+    ├── NouvelleVente.jsx      saisie d'une commande (brouillon)
+    ├── Vente.jsx              détail, validation, facture PDF
+    ├── Stock.jsx              alertes, mouvements, historique
     └── Messages.jsx           écran à venir, accès refusé, page introuvable
 ```
+
+Le détail des écrans métier est dans [`ecrans.md`](ecrans.md).
 
 ## Les pages et leurs droits
 
@@ -35,6 +51,8 @@ frontend/src/
 | `#/clients` | Clients | `clients:lire` |
 | `#/produits` | Produits | `produits:lire` |
 | `#/ventes` | Ventes | `ventes:lire` |
+| `#/ventes/nouvelle` | Nouvelle vente (hors menu) | `ventes:ecrire` |
+| `#/ventes/12` | Détail d'une vente (hors menu) | `ventes:lire` |
 | `#/stock` | Stock | `stock:lire` |
 | `#/utilisateurs` | Utilisateurs | `utilisateurs:gerer` |
 
@@ -75,7 +93,7 @@ Après la connexion, on revient à la page demandée seulement si elle fait part
 | `401` à la connexion | Le message de l'API : « E-mail ou mot de passe incorrect » |
 | `401` ailleurs | Votre session a expiré : reconnectez-vous. |
 | `403` | Le message de l'API : « Votre rôle ne permet pas cette action » |
-| `422` | Les erreurs de validation, champ par champ |
+| `422` | « Certains champs sont à corriger. », et chaque erreur en français sous son champ (épisode 14) |
 | `429` | Le message de l'API : « Trop de tentatives : réessayez dans quelques minutes » |
 | `500` et plus | Erreur du serveur : réessayez dans un instant. (jamais de détail technique à l'écran) |
 

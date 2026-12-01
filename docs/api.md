@@ -23,7 +23,7 @@ Toutes les routes, sauf `/api/health` et `/api/auth/connexion`, exigent l'en-tê
 | `POST` | `/api/produits` | Créer un produit (stock à 0) | `produits:ecrire` | 201 · 409 · 422 |
 | `PATCH` | `/api/produits/{id}` | Modifier un produit (la référence ne change pas) | `produits:ecrire` | 200 · 404 · 422 |
 | `DELETE` | `/api/produits/{id}` | Archiver un produit | `produits:ecrire` | 204 · 404 |
-| `GET` | `/api/ventes` | Lister les ventes (filtres `statut`, `client_id`), les plus récentes d'abord (épisode 11) | `ventes:lire` | 200 |
+| `GET` | `/api/ventes` | Lister les ventes (filtres `statut`, `client_id`), les plus récentes d'abord (épisode 11), avec le nom du client (`client_nom`, épisode 14) | `ventes:lire` | 200 |
 | `GET` | `/api/ventes/{id}` | Détail : lignes, TVA par taux, totaux | `ventes:lire` | 200 · 404 |
 | `POST` | `/api/ventes` | Enregistrer une commande (brouillon). Prix et TVA lus dans le catalogue | `ventes:ecrire` | 201 · 404 · 409 · 422 |
 | `PUT` | `/api/ventes/{id}` | Remplacer le client et les lignes d'un brouillon | `ventes:ecrire` | 200 · 404 · 409 · 422 |

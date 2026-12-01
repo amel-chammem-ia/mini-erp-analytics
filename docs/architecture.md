@@ -48,7 +48,7 @@ mini-erp-analytics/
 │       ├── App.jsx         connexion, menu selon les droits, pages
 │       ├── lib/            session, navigation, client API (testés avec node --test)
 │       ├── session/        la session partagée par l'application
-│       └── pages/          connexion, accueil, messages
+│       └── pages/          connexion, accueil, clients, produits, ventes, stock (épisode 14)
 ├── database/               scripts SQL (épisode 7)
 │   ├── 01_schema.sql
 │   ├── 02_seed.sql
