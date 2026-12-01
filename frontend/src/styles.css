@@ -1,80 +1,297 @@
 :root {
+  --encre: #1f2340;
+  --gris: #6b7090;
+  --fond: #f5f6fb;
+  --bord: #e3e5f0;
+  --accent: #5b5bd6;
+  --vert: #2fb36f;
+  --rouge: #e0524f;
+  --orange: #e8952e;
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  color: #1f2340;
-  background: #f5f6fb;
+  color: var(--encre);
+  background: var(--fond);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
 }
 
-main {
-  max-width: 760px;
-  margin: 80px auto;
-  padding: 0 24px;
-}
-
 h1 {
   margin: 0 0 8px;
-  font-size: 40px;
+  font-size: 32px;
 }
 
-.subtitle {
-  margin: 0 0 40px;
-  color: #6b7090;
+a {
+  color: var(--accent);
 }
 
-.cards {
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+button.secondaire {
+  background: #fff;
+  color: var(--encre);
+  border: 1px solid var(--bord);
+}
+
+.marque {
+  margin: 0;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.marque span {
+  color: var(--accent);
+}
+
+.chargement {
+  margin: 80px auto;
+  text-align: center;
+  color: var(--gris);
+}
+
+.bandeau {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.bandeau.info {
+  background: #fff6e8;
+  color: #8a5300;
+}
+
+.bandeau.erreur {
+  background: #fdecec;
+  color: #a12b29;
+}
+
+/* Écran de connexion */
+.page-connexion {
+  min-height: 100vh;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  padding: 24px;
+}
+
+.carte-connexion {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  padding: 36px;
+  background: #fff;
+  border: 1px solid var(--bord);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(31, 35, 64, 0.08);
+}
+
+.carte-connexion h1 {
+  margin: 20px 0 20px;
+  font-size: 26px;
+}
+
+.carte-connexion label {
+  margin: 8px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.carte-connexion input {
+  font: inherit;
+  padding: 12px 14px;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+}
+
+.carte-connexion input:focus {
+  outline: 2px solid var(--accent);
+  border-color: transparent;
+}
+
+.carte-connexion button {
+  margin-top: 24px;
+}
+
+/* Cadre de l'application */
+.appli {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+}
+
+.barre {
+  padding: 28px 16px;
+  background: var(--encre);
+  color: #fff;
+}
+
+.barre .marque {
+  padding: 0 12px 28px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.barre .marque span {
+  color: #a5a8ff;
+}
+
+.barre ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barre a {
+  display: block;
+  margin-bottom: 4px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  color: #d5d7ea;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.barre a:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.barre a[aria-current='page'] {
+  background: rgba(165, 168, 255, 0.18);
+  color: #fff;
+  font-weight: 700;
+}
+
+.contenu {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.entete {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 32px;
+  background: #fff;
+  border-bottom: 1px solid var(--bord);
+}
+
+.qui {
+  text-align: right;
+}
+
+.qui p {
+  margin: 0;
+}
+
+.qui .nom {
+  font-weight: 700;
+}
+
+.qui .role {
+  color: var(--gris);
+  font-size: 14px;
+}
+
+.page {
+  padding: 40px 32px;
+  max-width: 1000px;
+}
+
+.sous-titre {
+  margin: 0 0 32px;
+  color: var(--gris);
+}
+
+.message-page {
+  padding-top: 40px;
+}
+
+/* Cartes de l'accueil */
+.cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 20px;
 }
 
-.card {
+.carte {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 24px;
+  padding: 22px;
   background: #fff;
-  border: 2px solid #e3e5f0;
+  border: 2px solid var(--bord);
   border-radius: 16px;
+  color: inherit;
+  text-decoration: none;
 }
 
-.card .dot {
-  width: 16px;
-  height: 16px;
+.carte .pastille {
+  flex: none;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #b5b9cf;
 }
 
-.card.ok {
-  border-color: #3ccf7e;
+.carte.ok {
+  border-color: var(--vert);
 }
 
-.card.ok .dot {
-  background: #3ccf7e;
+.carte.ok .pastille {
+  background: var(--vert);
 }
 
-.card.ko {
-  border-color: #ef5b5b;
+.carte.ko {
+  border-color: var(--rouge);
 }
 
-.card.ko .dot {
-  background: #ef5b5b;
+.carte.ko .pastille {
+  background: var(--rouge);
 }
 
-.card-title {
+.carte.alerte {
+  border-color: var(--orange);
+}
+
+.carte.alerte .pastille {
+  background: var(--orange);
+}
+
+.carte-titre {
   margin: 0;
-  color: #6b7090;
+  color: var(--gris);
   font-size: 14px;
 }
 
-.card-value {
+.carte-valeur {
   margin: 4px 0 0;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
 }
 
-.error {
-  color: #c0392b;
+.carte-detail {
+  margin: 2px 0 0;
+  color: var(--rouge);
+  font-size: 14px;
 }
