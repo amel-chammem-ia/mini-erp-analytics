@@ -173,6 +173,8 @@ def test_lister_et_filtrer(api, commande):
     assert api.get("/api/ventes").json()["total"] == 2
     validees = api.get("/api/ventes", params={"statut": "validee"}).json()
     assert [v["id"] for v in validees["items"]] == [premiere["id"]]
+    # Épisode 14 : la liste donne le nom du client, comme le détail.
+    assert validees["items"][0]["client_nom"] == premiere["client_nom"]
 
 
 # Droits (matrice de l'épisode 10) ----------------------------------------------
