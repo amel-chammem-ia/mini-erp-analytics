@@ -44,9 +44,11 @@ mini-erp-analytics/
 │   ├── Dockerfile
 │   ├── package.json
 │   ├── vite.config.js      proxy /api vers l'API
-│   └── src/
-│       ├── main.jsx
-│       └── App.jsx         page d'accueil : état de l'API et de la base
+│   └── src/                détail dans docs/interface.md (épisode 13)
+│       ├── App.jsx         connexion, menu selon les droits, pages
+│       ├── lib/            session, navigation, client API (testés avec node --test)
+│       ├── session/        la session partagée par l'application
+│       └── pages/          connexion, accueil, messages
 ├── database/               scripts SQL (épisode 7)
 │   ├── 01_schema.sql
 │   ├── 02_seed.sql
@@ -64,3 +66,5 @@ mini-erp-analytics/
 | Contrôle de santé sur SQL Server | L'API ne démarre qu'une fois la base prête (`depends_on: condition: service_healthy`). |
 | Route `/api/health` | Vérifie en un appel que l'API répond et que la base est joignable (503 sinon). |
 | Proxy `/api` dans Vite | L'interface appelle l'API sans souci de CORS pendant le développement. |
+| Menu construit à partir de `GET /api/auth/moi` | L'interface ne recopie pas la matrice des droits ; l'API reste seule juge (épisode 13). |
+| Routeur par l'ancre (`#/ventes`), sans dépendance | Aucun réglage du serveur web ; le navigateur n'envoie jamais l'ancre au serveur (épisode 13). |
