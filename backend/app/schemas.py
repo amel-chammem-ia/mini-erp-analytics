@@ -232,6 +232,7 @@ class VenteResume(BaseModel):
     id: int
     numero: str
     client_id: int
+    client_nom: str  # épisode 14 : la liste des ventes affiche le nom du client
     statut: StatutVente
     date_vente: HorodatageUTC
     numero_facture: str | None = None
@@ -242,7 +243,6 @@ class VenteResume(BaseModel):
 
 
 class VenteDetail(VenteResume):
-    client_nom: str
     lignes: list[LigneVenteLecture]
     tva_par_taux: list[TvaLecture]
     # Épisode 12 : à la validation, les produits qui viennent de passer sous leur seuil.

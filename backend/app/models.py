@@ -72,6 +72,11 @@ class Vente(Base):
     client: Mapped[Client] = relationship(back_populates="ventes")
     lignes: Mapped[list["LigneVente"]] = relationship(back_populates="vente", cascade="all, delete-orphan")
 
+    @property
+    def client_nom(self) -> str:
+        """Le nom du client, affiché dans la liste des ventes (épisode 14). Charger avec selectinload(Vente.client)."""
+        return self.client.nom
+
 
 class LigneVente(Base):
     __tablename__ = "lignes_vente"
