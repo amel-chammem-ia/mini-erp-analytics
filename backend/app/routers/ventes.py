@@ -61,7 +61,7 @@ def en_detail(vente: Vente) -> dict:
                "quantite": ligne.quantite, "prix_unitaire_ht": ligne.prix_unitaire_ht, "taux_tva": ligne.taux_tva,
                "montant_ht": montant.montant_ht}
               for ligne, montant in zip(lignes_triees(vente), montants(vente), strict=True)]
-    return {**VenteResume.model_validate(vente).model_dump(), "client_nom": vente.client.nom, "lignes": lignes,
+    return {**VenteResume.model_validate(vente).model_dump(), "lignes": lignes,
             "tva_par_taux": [{"taux": t.taux, "base_ht": t.base_ht, "montant_tva": t.montant_tva}
                              for t in totaux.tva_par_taux]}
 
@@ -102,7 +102,9 @@ def lister_ventes(
     page: Annotated[int, Query(ge=1)] = 1,
     taille: Annotated[int, Query(ge=1, le=TAILLE_MAX)] = TAILLE_PAR_DEFAUT,
 ):
-    requete = select(Vente).order_by(Vente.date_vente.desc(), Vente.id.desc())
+    # Le client est chargé avec la page de ventes : une requête de plus, pas une par vente (épisode 14).
+    requete = (select(Vente).options(selectinload(Vente.client))
+               .order_by(Vente.date_vente.desc(), Vente.id.desc()))
     if statut:
         requete = requete.where(Vente.statut == statut)
     if client_id:
