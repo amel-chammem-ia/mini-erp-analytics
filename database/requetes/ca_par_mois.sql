@@ -19,3 +19,9 @@ SELECT
 FROM ventes_paris
 GROUP BY mois
 ORDER BY mois;
+
+-- Résultat attendu sur les données de test (02_seed.sql), épisode 15 :
+-- 2026-08 | 4 |  7256.40
+-- 2026-09 | 3 | 13914.80
+-- 2026-10 | 3 |  4338.90
+-- 2026-11 | 2 |  7174.00      total : 32 684,10 € HT, retrouvé par meilleurs_clients.sql et ventes_par_produit.sql
