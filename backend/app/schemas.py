@@ -130,6 +130,41 @@ class CaMois(BaseModel):
     ca_ht: Decimal
 
 
+class MeilleurClient(BaseModel):
+    """Un client du classement par chiffre d'affaires HT de la période (épisode 15)."""
+    client_id: int
+    nom: str
+    nb_ventes: int
+    ca_ht: Decimal
+    panier_moyen: Decimal
+    part_ca: Annotated[Decimal, Field(description="Part du chiffre d'affaires de la période, en %")]
+
+
+class VentesProduit(BaseModel):
+    """Quantités et chiffre d'affaires HT d'un produit sur la période (épisode 15)."""
+    produit_id: int
+    reference: str
+    nom: str
+    quantite: int
+    ca_ht: Decimal
+
+
+class RotationProduit(BaseModel):
+    """Rotation et couverture du stock d'un produit sur la période (épisode 15).
+
+    rotation : sorties / stock moyen ; vide si le stock moyen est nul.
+    couverture_jours : jours de ventes qu'il reste en stock ; vide si le produit ne s'est pas vendu.
+    """
+    produit_id: int
+    reference: str
+    nom: str
+    stock_debut: int
+    stock_fin: int
+    sorties: int
+    rotation: Decimal | None
+    couverture_jours: int | None
+
+
 # Connexion et comptes (épisode 10) -------------------------------------------
 Role = Literal["commercial", "vendeur", "magasinier", "manager", "dirigeant", "administrateur"]
 # 12 caractères minimum (recommandation de l'ANSSI pour un mot de passe seul) ;
