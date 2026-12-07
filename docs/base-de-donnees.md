@@ -38,6 +38,9 @@ clients 1 ───< ventes 1 ───< lignes_vente >─── 1 produits
 | `database/03_factures.sql` | Numérote une fois les ventes déjà validées (épisode 11) |
 | `database/init.sh` | Exécute les trois scripts (service `db-init` de Docker Compose) |
 | `database/requetes/ca_par_mois.sql` | Chiffre d'affaires HT par mois |
+| `database/requetes/meilleurs_clients.sql` | Meilleurs clients de la période (épisode 15) |
+| `database/requetes/ventes_par_produit.sql` | Quantités et CA par produit (épisode 15) |
+| `database/requetes/rotation_stock.sql` | Rotation et couverture du stock (épisode 15) |
 | `backend/app/models.py` | Les mêmes tables, vues depuis Python (SQLAlchemy) |
 
 ## Les données de test

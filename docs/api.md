@@ -35,6 +35,9 @@ Toutes les routes, sauf `/api/health` et `/api/auth/connexion`, exigent l'en-tê
 | `GET` | `/api/stock/alertes` | Produits en rupture ou sous leur seuil, les plus urgents d'abord | `stock:lire` | 200 |
 | `GET` | `/api/stock/controle` | Écarts entre le stock et la somme des mouvements | `stock:lire` | 200 |
 | `GET` | `/api/statistiques/ca-par-mois` | Chiffre d'affaires HT par mois, ventes validées, en heure de Paris (épisode 9) | `statistiques:lire` | 200 |
+| `GET` | `/api/statistiques/meilleurs-clients` | Meilleurs clients de la période (`debut`, `fin`, `limite`) : CA HT, ventes, panier moyen, part du CA (épisode 15) | `statistiques:lire` | 200, 422 |
+| `GET` | `/api/statistiques/ventes-par-produit` | Quantités et CA HT par produit sur la période (épisode 15) | `statistiques:lire` | 200, 422 |
+| `GET` | `/api/statistiques/rotation-stock` | Rotation et couverture du stock sur la période (épisode 15) | `statistiques:lire` | 200, 422 |
 
 Une page de résultats a toujours la même forme :
 
@@ -103,7 +106,7 @@ Le même appel une seconde fois répond `409` : `{"detail": "Un client utilise d
 | `backend/app/routers/clients.py` | Routes `/api/clients` |
 | `backend/app/routers/produits.py` | Routes `/api/produits` |
 | `backend/app/routers/commun.py` | Pagination, recherche, enregistrement |
-| `backend/app/routers/statistiques.py` | Route `/api/statistiques/ca-par-mois` (épisode 9) |
+| `backend/app/routers/statistiques.py` | Routes `/api/statistiques/…` : CA par mois (épisode 9), analyses (épisode 15, voir [`analyses.md`](analyses.md)) |
 | `backend/app/temps.py` | Dates UTC et mois en heure de Paris (épisode 9) |
 | `backend/app/securite.py` | Hachage des mots de passe, jetons signés, limite de tentatives (épisode 10) |
 | `backend/app/droits.py` | Matrice des droits par rôle (épisode 10) |
