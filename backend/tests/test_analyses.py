@@ -1,4 +1,5 @@
-"""Tests des analyses de l'épisode 15 : meilleurs clients, ventes par produit, rotation du stock.
+"""Tests des analyses de l'épisode 15 (meilleurs clients, ventes par produit, rotation du stock)
+et des indicateurs du tableau de bord (épisode 16).
 
 Ces fonctions ne dépendent ni de FastAPI ni de la base : chaque test leur donne des lignes
 telles que les requêtes les renvoient, et vérifie le résultat au centime près.
@@ -8,7 +9,8 @@ from decimal import Decimal
 
 import pytest
 
-from app.statistiques import meilleurs_clients, nb_jours, periode_utc, rotation_stock, ventes_par_produit
+from app.statistiques import (indicateurs, meilleurs_clients, nb_jours, periode_utc, rotation_stock,
+                              ventes_par_produit)
 
 D = Decimal
 
@@ -168,3 +170,25 @@ def test_les_produits_les_plus_rapides_d_abord_le_stock_qui_dort_a_la_fin():
 def test_une_periode_sans_jour_est_refusee():
     with pytest.raises(ValueError):
         rotation_stock([], [], DEBUT, FIN, 0)
+
+
+# Indicateurs du tableau de bord (épisode 16) --------------------------------------
+
+def test_les_indicateurs_de_novembre():
+    # Novembre 2026 sur les données de test : V-2026-0012 et V-2026-0013, deux clients.
+    ventes = [(12, 4, D("1962.00")), (13, 6, D("5212.00"))]
+    assert indicateurs(ventes) == {"ca_ht": D("7174.00"), "nb_ventes": 2, "nb_clients": 2, "panier_moyen": D("3587.00")}
+
+
+def test_un_client_qui_achete_deux_fois_compte_une_fois():
+    ventes = [(5, 4, D("5228.00")), (12, 4, D("1962.00"))]
+    assert indicateurs(ventes)["nb_clients"] == 1
+
+
+def test_sans_vente_le_panier_moyen_est_vide():
+    assert indicateurs([]) == {"ca_ht": D("0.00"), "nb_ventes": 0, "nb_clients": 0, "panier_moyen": None}
+
+
+def test_les_indicateurs_refusent_une_vente_comptee_deux_fois():
+    with pytest.raises(ValueError, match="comptée deux fois"):
+        indicateurs([(13, 6, D("5212.00")), (13, 6, D("5212.00"))])

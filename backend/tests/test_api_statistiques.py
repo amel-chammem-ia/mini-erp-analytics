@@ -119,3 +119,37 @@ def test_les_analyses_sont_reservees_aux_responsables(anonyme, connecter):
     for route in ("meilleurs-clients", "ventes-par-produit", "rotation-stock"):
         assert anonyme.get(f"/api/statistiques/{route}", headers=connecter("vendeur")).status_code == 403
         assert anonyme.get(f"/api/statistiques/{route}", headers=connecter("manager")).status_code == 200
+
+
+
+# Épisode 16 : le tableau de bord ---------------------------------------------------
+
+def test_les_indicateurs_de_la_periode(api, engine, nouveau_client):
+    a = nouveau_client(nom="Atelier A", email="a@a.example", numero_tva="FR11111111111")
+    b = nouveau_client(nom="Bureau B", email="b@b.example", numero_tva="FR22222222222")
+    ajouter_vente(engine, a["id"], "V-1", datetime(2026, 11, 5, 10, 0), "validee", "1000.00")
+    ajouter_vente(engine, a["id"], "V-2", datetime(2026, 11, 6, 10, 0), "validee", "500.00")
+    ajouter_vente(engine, b["id"], "V-3", datetime(2026, 11, 7, 10, 0), "validee", "2500.00")
+    ajouter_vente(engine, b["id"], "V-4", datetime(2026, 11, 8, 10, 0), "brouillon", "9999.00")
+    ajouter_vente(engine, b["id"], "V-5", datetime(2026, 10, 8, 10, 0), "validee", "9999.00")
+
+    reponse = api.get("/api/statistiques/indicateurs", params=NOVEMBRE)
+    assert reponse.status_code == 200
+    ind = reponse.json()
+    assert (ind["debut"], ind["fin"]) == ("2026-11-01", "2026-11-30")
+    assert Decimal(ind["ca_ht"]) == Decimal("4000.00")
+    assert (ind["nb_ventes"], ind["nb_clients"]) == (3, 2)
+    assert Decimal(ind["panier_moyen"]) == Decimal("1333.33")
+
+
+def test_sans_vente_le_panier_moyen_est_vide(api):
+    ind = api.get("/api/statistiques/indicateurs", params=NOVEMBRE).json()
+    assert Decimal(ind["ca_ht"]) == Decimal("0.00") and ind["panier_moyen"] is None
+
+
+def test_le_ca_par_mois_suit_la_periode_du_tableau_de_bord(api, engine, nouveau_client):
+    client = nouveau_client()
+    ajouter_vente(engine, client["id"], "V-1", datetime(2026, 10, 5, 10, 0), "validee", "100.00")
+    ajouter_vente(engine, client["id"], "V-2", datetime(2026, 11, 5, 10, 0), "validee", "200.00")
+    assert [m["mois"] for m in api.get("/api/statistiques/ca-par-mois").json()] == ["2026-10", "2026-11"]
+    assert [m["mois"] for m in api.get("/api/statistiques/ca-par-mois", params=NOVEMBRE).json()] == ["2026-11"]
