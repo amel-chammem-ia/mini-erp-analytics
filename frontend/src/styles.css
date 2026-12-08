@@ -678,3 +678,135 @@ button.fermer {
   min-width: 0;
   overflow-x: auto;
 }
+
+/* Tableau de bord (épisode 16) */
+.filtre-periode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+}
+
+.filtre-periode .bandeau {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.dates-periode {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.bloc.large {
+  grid-column: 1 / -1;
+}
+
+.boutons-periode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-right: 8px;
+}
+
+.boutons-periode button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.cartes.indicateurs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.indicateur .carte-valeur {
+  font-size: 26px;
+}
+
+.grille-blocs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.bloc {
+  padding: 20px 22px;
+  background: #fff;
+  border: 2px solid var(--bord);
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.bloc h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+
+.graphique {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.graphique .axe {
+  stroke: var(--encre);
+  stroke-width: 1.5;
+}
+
+.graphique .grille {
+  stroke: var(--bord);
+  stroke-dasharray: 4 4;
+}
+
+.graphique .barre-mois {
+  fill: var(--accent);
+}
+
+.graphique .graduation {
+  fill: var(--gris);
+  font-size: 13px;
+}
+
+.graphique .valeur {
+  fill: var(--encre);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.barres-h {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.barres-h li {
+  display: grid;
+  grid-template-columns: 150px 1fr auto 52px;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.barres-h .nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barres-h .piste {
+  height: 12px;
+  background: var(--fond);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.barres-h .jauge {
+  display: block;
+  height: 100%;
+  background: var(--vert);
+  border-radius: 6px;
+}

@@ -8,6 +8,7 @@ import { EnConstruction, Interdit, Introuvable } from './pages/Messages.jsx'
 import NouvelleVente from './pages/NouvelleVente.jsx'
 import Produits from './pages/Produits.jsx'
 import Stock from './pages/Stock.jsx'
+import TableauDeBord from './pages/TableauDeBord.jsx'
 import Vente from './pages/Vente.jsx'
 import Ventes from './pages/Ventes.jsx'
 import { SessionProvider, useSession } from './session/SessionContext.jsx'
@@ -20,6 +21,7 @@ const ECRANS = {
   '/ventes/nouvelle': NouvelleVente,
   '/ventes/:id': Vente,
   '/stock': Stock,
+  '/tableau-de-bord': TableauDeBord,
 }
 
 function Page({ chemin }) {
