@@ -1,7 +1,8 @@
 """Indicateurs calculés à partir des ventes et du stock.
 
 - épisode 9  : chiffre d'affaires par mois, en heure de Paris ;
-- épisode 15 : meilleurs clients, ventes par produit, rotation du stock.
+- épisode 15 : meilleurs clients, ventes par produit, rotation du stock ;
+- épisode 16 : les indicateurs du tableau de bord.
 
 Les règles des analyses (épisode 15, voir docs/analyses.md) :
 
@@ -143,3 +144,25 @@ def rotation_stock(produits: Iterable[tuple[int, str, str, int]],
         resultat.append(ligne)
     # Les produits qui tournent le plus vite d'abord ; le stock qui dort à la fin.
     return sorted(resultat, key=lambda p: (p["rotation"] is None, -(p["rotation"] or 0), p["reference"]))
+
+
+# Épisode 16 -----------------------------------------------------------------
+
+def indicateurs(ventes: Iterable[tuple[int, int, Decimal]]) -> dict:
+    """Les indicateurs du tableau de bord sur la période : une ligne par vente validée (vente_id, client_id, total HT).
+
+    Le tableau de bord affiche ces chiffres tels quels : l'interface ne refait aucun total.
+    Sans vente, le panier moyen est vide (None), pas une division par zéro.
+    """
+    vues: set[int] = set()
+    clients: set[int] = set()
+    ca = ZERO
+    for vente_id, client_id, total_ht in ventes:
+        if vente_id in vues:
+            raise ValueError(f"Vente {vente_id} comptée deux fois : la requête joint sans doute les lignes de vente")
+        vues.add(vente_id)
+        clients.add(client_id)
+        ca += total_ht
+    nb = len(vues)
+    return {"ca_ht": ca, "nb_ventes": nb, "nb_clients": len(clients),
+            "panier_moyen": (ca / nb).quantize(CENTIME, rounding=ROUND_HALF_UP) if nb else None}

@@ -3,7 +3,7 @@
 Règle : on ne fait jamais confiance aux données reçues. Chaque champ est typé et borné ;
 une donnée invalide est refusée avec le code 422 avant même de toucher la base.
 """
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, ClassVar, Generic, Literal, TypeVar
 
@@ -128,6 +128,16 @@ class CaMois(BaseModel):
     mois: Annotated[str, Field(pattern=r"^\d{4}-\d{2}$", examples=["2026-12"])]
     nb_ventes: int
     ca_ht: Decimal
+
+
+class Indicateurs(BaseModel):
+    """Les indicateurs du tableau de bord sur la période (épisode 16)."""
+    debut: date
+    fin: date
+    ca_ht: Decimal
+    nb_ventes: int
+    nb_clients: int
+    panier_moyen: Decimal | None
 
 
 class MeilleurClient(BaseModel):
