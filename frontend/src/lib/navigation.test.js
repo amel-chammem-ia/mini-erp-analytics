@@ -33,7 +33,7 @@ test("le menu d'un magasinier", () => {
 })
 
 test("le menu d'un administrateur", () => {
-  assert.deepEqual(titres(ADMINISTRATEUR), ['Accueil', 'Clients', 'Produits', 'Ventes', 'Stock', 'Utilisateurs'])
+  assert.deepEqual(titres(ADMINISTRATEUR), ['Accueil', 'Clients', 'Produits', 'Ventes', 'Stock', 'Tableau de bord', 'Utilisateurs'])
 })
 
 test("sans droits, seul l'accueil reste", () => {
@@ -93,4 +93,12 @@ test('jamais de redirection vers un autre site', () => {
   for (const piege of ['//exemple.com', 'https://exemple.com', '/accueil/../utilisateurs']) {
     assert.equal(destinationApresConnexion(piege, ADMINISTRATEUR), PAGE_ACCUEIL, piege)
   }
+})
+
+test('le tableau de bord, réservé au droit statistiques:lire (épisode 16)', () => {
+  const MANAGER = ['clients:lire', 'statistiques:lire', 'stock:lire', 'ventes:lire']
+  assert.ok(titres(MANAGER).includes('Tableau de bord'))
+  assert.ok(!titres(VENDEUR).includes('Tableau de bord'))
+  assert.equal(accesPage('/tableau-de-bord', VENDEUR), 'interdit')
+  assert.equal(cheminDepuisHash('#/tableau-de-bord?debut=2026-11-01&fin=2026-11-30'), '/tableau-de-bord')
 })
