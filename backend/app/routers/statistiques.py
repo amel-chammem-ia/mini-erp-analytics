@@ -1,4 +1,4 @@
-"""Routes /api/statistiques : les indicateurs (épisode 9, droits : épisode 10, analyses : épisode 15).
+"""Routes /api/statistiques : les indicateurs (épisode 9, droits : épisode 10, analyses : épisode 15, tableau de bord : épisode 16).
 
 Les requêtes lisent les lignes au bon grain ; les calculs se font dans app/statistiques.py,
 qui se teste sans base. Les mêmes analyses existent en SQL dans database/requetes/.
@@ -11,8 +11,9 @@ from sqlalchemy import select
 
 from ..acces import autoriser
 from ..models import Client, LigneVente, MouvementStock, Produit, Vente
-from ..schemas import CaMois, MeilleurClient, RotationProduit, VentesProduit
-from ..statistiques import ca_par_mois, meilleurs_clients, nb_jours, periode_utc, rotation_stock, ventes_par_produit
+from ..schemas import CaMois, Indicateurs, MeilleurClient, RotationProduit, VentesProduit
+from ..statistiques import (ca_par_mois, indicateurs, meilleurs_clients, nb_jours, periode_utc, rotation_stock,
+                            ventes_par_produit)
 from ..temps import FUSEAU_METIER
 from .commun import SessionDep
 
@@ -36,12 +37,29 @@ def bornes(debut: date | None, fin: date | None) -> tuple[date, date, datetime, 
 
 @router.get("/ca-par-mois", response_model=list[CaMois], summary="Chiffre d'affaires HT par mois",
             dependencies=[autoriser("statistiques:lire")])
-def lire_ca_par_mois(session: SessionDep):
-    """Ventes validées uniquement, regroupées par mois en heure de Paris."""
+def lire_ca_par_mois(session: SessionDep, debut: date | None = None, fin: date | None = None):
+    """Ventes validées uniquement, regroupées par mois en heure de Paris.
+
+    Sans `debut` ni `fin` : tout l'historique (épisode 9). Avec l'un des deux : la période du
+    tableau de bord (épisode 16), la même que celle de ses autres blocs.
+    """
+    requete = select(Vente.date_vente, Vente.total_ht).where(Vente.statut == "validee")
+    if debut or fin:
+        _, _, debut_utc, fin_utc = bornes(debut, fin)
+        requete = requete.where(Vente.date_vente >= debut_utc, Vente.date_vente < fin_utc)
+    return ca_par_mois(session.execute(requete).all())
+
+
+@router.get("/indicateurs", response_model=Indicateurs, summary="Indicateurs du tableau de bord",
+            dependencies=[autoriser("statistiques:lire")])
+def lire_indicateurs(session: SessionDep, debut: Debut = None, fin: Fin = None):
+    """CA HT, nombre de ventes, panier moyen et clients actifs de la période (ventes validées)."""
+    debut, fin, debut_utc, fin_utc = bornes(debut, fin)
     ventes = session.execute(
-        select(Vente.date_vente, Vente.total_ht).where(Vente.statut == "validee")
+        select(Vente.id, Vente.client_id, Vente.total_ht)
+        .where(Vente.statut == "validee", Vente.date_vente >= debut_utc, Vente.date_vente < fin_utc)
     ).all()
-    return ca_par_mois(ventes)
+    return {"debut": debut, "fin": fin, **indicateurs(ventes)}
 
 
 @router.get("/meilleurs-clients", response_model=list[MeilleurClient], summary="Meilleurs clients de la période",
