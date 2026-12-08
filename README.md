@@ -37,7 +37,7 @@ docker compose exec api python -m app.creer_admin admin@votre-entreprise.fr "Pr�
 - Tests de l'API : `docker compose exec api pytest`
 - Tests de l'interface : `docker compose exec web npm test`
 
-Le premier lancement télécharge les images (celle de SQL Server dépasse 1 Go) : comptez quelques minutes. Au démarrage, le service `db-init` crée la base `MiniERP` et charge des données de test fictives. L'architecture est décrite dans [`docs/architecture.md`](docs/architecture.md), la base dans [`docs/base-de-donnees.md`](docs/base-de-donnees.md), l'API dans [`docs/api.md`](docs/api.md), la méthode de test et de débogage dans [`docs/debogage.md`](docs/debogage.md), la connexion et les droits par rôle dans [`docs/droits.md`](docs/droits.md), les ventes et les factures dans [`docs/factures.md`](docs/factures.md), le stock et ses alertes dans [`docs/stock.md`](docs/stock.md), l'interface dans [`docs/interface.md`](docs/interface.md), les écrans métier dans [`docs/ecrans.md`](docs/ecrans.md).
+Le premier lancement télécharge les images (celle de SQL Server dépasse 1 Go) : comptez quelques minutes. Au démarrage, le service `db-init` crée la base `MiniERP` et charge des données de test fictives. L'architecture est décrite dans [`docs/architecture.md`](docs/architecture.md), la base dans [`docs/base-de-donnees.md`](docs/base-de-donnees.md), l'API dans [`docs/api.md`](docs/api.md), la méthode de test et de débogage dans [`docs/debogage.md`](docs/debogage.md), la connexion et les droits par rôle dans [`docs/droits.md`](docs/droits.md), les ventes et les factures dans [`docs/factures.md`](docs/factures.md), le stock et ses alertes dans [`docs/stock.md`](docs/stock.md), l'interface dans [`docs/interface.md`](docs/interface.md), les écrans métier dans [`docs/ecrans.md`](docs/ecrans.md), les analyses dans [`docs/analyses.md`](docs/analyses.md).
 
 ## La méthode : le cycle du développeur prompt engineer
 
@@ -62,7 +62,7 @@ L'IA écrit vite. Vous restez l'architecte et le garant de la qualité.
 | 12 | [Stock et alertes](https://youtu.be/IM8iLNvXPug) · registre des mouvements, alertes au franchissement du seuil | [`prompts/episode-12.md`](prompts/episode-12.md) |
 | 13 | [L'interface React](https://youtu.be/hc7HUu-2fv0) · connexion, menu selon les droits, session qui expire proprement | [`prompts/episode-13.md`](prompts/episode-13.md) |
 | 14 | [Les écrans métier](https://youtu.be/oW_MDKZxpfs) · clients, produits, ventes, stock : l'API calcule, un formulaire = un envoi | [`prompts/episode-14.md`](prompts/episode-14.md) |
-| 15 | Les analyses SQL | à venir |
+| 15 | [Les analyses SQL](https://youtu.be/sOXo-gJ89xw) · meilleurs clients, ventes par produit, rotation du stock : un indicateur, un grain | [`prompts/episode-15.md`](prompts/episode-15.md) |
 | 16 | Tableaux de bord | à venir |
 | 17 | Partage des analyses | à venir |
 | 18 | Qualité et revue de code | à venir |
