@@ -15,6 +15,7 @@ export const PAGES = [
   { chemin: '/produits', titre: 'Produits', droit: 'produits:lire' },
   { chemin: '/ventes', titre: 'Ventes', droit: 'ventes:lire' },
   { chemin: '/stock', titre: 'Stock', droit: 'stock:lire' },
+  { chemin: '/tableau-de-bord', titre: 'Tableau de bord', droit: 'statistiques:lire' }, // épisode 16
   { chemin: '/utilisateurs', titre: 'Utilisateurs', droit: 'utilisateurs:gerer' },
   // Pages hors menu (épisode 14) : elles allument l'entrée de leur parent dans le menu.
   { chemin: '/ventes/nouvelle', titre: 'Nouvelle vente', droit: 'ventes:ecrire', parent: '/ventes' },
