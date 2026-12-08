@@ -21,6 +21,7 @@ Pourquoi la règle 2 : un bouton qui reste actif pendant l'envoi envoie deux req
 | Nouvelle vente | `#/ventes/nouvelle` | Choisir un client, ajouter des produits et des quantités, enregistrer le brouillon | `ventes:ecrire` |
 | Vente | `#/ventes/12` | Lignes, TVA par taux, totaux ; valider et facturer, annuler un brouillon, télécharger la facture PDF | lire : `ventes:lire` · valider : `ventes:valider` · annuler : `ventes:ecrire` |
 | Stock | `#/stock` | Produits à réapprovisionner ; entrée ou sortie manuelle ; historique des mouvements | lire : `stock:lire` · mouvement : `stock:ecrire` |
+| Tableau de bord | `#/tableau-de-bord?debut=…&fin=…` | Indicateurs, CA par mois, meilleurs clients, produits, rotation du stock, sur une même période (épisode 16, voir [`tableaux-de-bord.md`](tableaux-de-bord.md)) | `statistiques:lire` |
 
 Comme pour le menu (épisode 13), un bouton n'apparaît que si l'API a donné le droit correspondant (`GET /api/auth/moi`), et l'API revérifie chaque requête.
 

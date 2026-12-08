@@ -34,7 +34,8 @@ Toutes les routes, sauf `/api/health` et `/api/auth/connexion`, exigent l'en-tê
 | `GET` | `/api/stock/mouvements` | Historique (filtres `produit_id`, `type_mouvement`), avec auteur et vente liée | `stock:lire` | 200 |
 | `GET` | `/api/stock/alertes` | Produits en rupture ou sous leur seuil, les plus urgents d'abord | `stock:lire` | 200 |
 | `GET` | `/api/stock/controle` | Écarts entre le stock et la somme des mouvements | `stock:lire` | 200 |
-| `GET` | `/api/statistiques/ca-par-mois` | Chiffre d'affaires HT par mois, ventes validées, en heure de Paris (épisode 9) | `statistiques:lire` | 200 |
+| `GET` | `/api/statistiques/ca-par-mois` | Chiffre d'affaires HT par mois, ventes validées, en heure de Paris (épisode 9) ; `debut` et `fin` facultatifs : la période du tableau de bord (épisode 16) | `statistiques:lire` | 200, 422 |
+| `GET` | `/api/statistiques/indicateurs` | CA HT, ventes validées, panier moyen et clients actifs de la période (épisode 16) | `statistiques:lire` | 200, 422 |
 | `GET` | `/api/statistiques/meilleurs-clients` | Meilleurs clients de la période (`debut`, `fin`, `limite`) : CA HT, ventes, panier moyen, part du CA (épisode 15) | `statistiques:lire` | 200, 422 |
 | `GET` | `/api/statistiques/ventes-par-produit` | Quantités et CA HT par produit sur la période (épisode 15) | `statistiques:lire` | 200, 422 |
 | `GET` | `/api/statistiques/rotation-stock` | Rotation et couverture du stock sur la période (épisode 15) | `statistiques:lire` | 200, 422 |
