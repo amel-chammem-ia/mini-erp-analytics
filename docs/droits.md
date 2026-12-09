@@ -47,9 +47,10 @@ Le jeton ne contient que l'identifiant de l'utilisateur. Le rôle est relu en ba
 | Mots de passe solides | 12 caractères minimum, 128 maximum |
 | Aucun secret dans le code | Le jeton est signé avec `JWT_SECRET`, lu dans le fichier `.env` (jamais envoyé sur GitHub). L'API refuse de démarrer sans un secret d'au moins 32 caractères |
 | Erreurs qui ne révèlent rien | Même réponse « E-mail ou mot de passe incorrect » que l'e-mail existe ou non, et même durée de calcul (vérification factice pour un e-mail inconnu) |
-| Force brute | 5 échecs en 15 minutes sur un e-mail : `429`, même avec le bon mot de passe |
+| Force brute | 5 échecs en 15 minutes sur un e-mail : `429`, même avec le bon mot de passe. Une adresse sans échec récent est oubliée (épisode 18) |
+| Rafale de connexions | Chaque vérification scrypt réserve 128 Mio : au plus 4 calculs à la fois (512 Mio), puis `503` après 10 secondes d'attente (épisode 18) |
 | Jetons falsifiés | Algorithme imposé (HS256) : un jeton modifié, signé avec un autre secret ou non signé (`alg: none`) est refusé |
-| Pas de verrouillage accidentel | Un administrateur ne peut ni se désactiver ni se retirer son propre rôle |
+| Pas de verrouillage accidentel | Un administrateur ne peut ni se désactiver ni se retirer son propre rôle, mais il peut changer son nom et son mot de passe. Règle : `se_retire_ses_droits` dans `droits.py`, figée par 8 tests (épisode 18) |
 
 ## 401 ou 403 ?
 

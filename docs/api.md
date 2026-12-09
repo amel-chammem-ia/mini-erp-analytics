@@ -4,11 +4,11 @@ Mise en place à l'épisode 8, protégée par connexion et rôles depuis l'épis
 
 ## Les routes
 
-Toutes les routes, sauf `/api/health` et `/api/auth/connexion`, exigent l'en-tête `Authorization: Bearer <jeton>`. La colonne « Droit » renvoie à la matrice de [`droits.md`](droits.md).
+Toutes les routes, sauf `/api/health`, `/api/auth/connexion` et les deux routes d'un lien de partage, exigent l'en-tête `Authorization: Bearer <jeton>`. Cette liste des routes publiques est vérifiée par un test (`tests/test_routes_protegees.py`, épisode 18) : une route oubliée sans droit le fait échouer. La colonne « Droit » renvoie à la matrice de [`droits.md`](droits.md).
 
 | Méthode | Route | Rôle | Droit | Réponse |
 |---|---|---|---|---|
-| `POST` | `/api/auth/connexion` | Se connecter : e-mail et mot de passe contre un jeton de 30 minutes (épisode 10) | aucun | 200 · 401 · 429 |
+| `POST` | `/api/auth/connexion` | Se connecter : e-mail et mot de passe contre un jeton de 30 minutes (épisode 10) | aucun | 200 · 401 · 429 · 503 |
 | `GET` | `/api/auth/moi` | Mon compte et la liste de mes droits | connecté | 200 · 401 |
 | `GET` | `/api/utilisateurs` | Lister les comptes | `utilisateurs:gerer` | 200 |
 | `POST` | `/api/utilisateurs` | Créer un compte | `utilisateurs:gerer` | 201 · 409 · 422 |
@@ -64,6 +64,7 @@ Une page de résultats a toujours la même forme :
 | `409` | Conflit avec une donnée existante ou avec l'état de la ressource | e-mail ou numéro de TVA déjà utilisé, référence produit en double, suppression d'un client qui a des ventes, stock insuffisant à la validation, modification d'une vente validée (épisode 11) |
 | `422` | Donnée invalide, refusée avant d'atteindre la base | e-mail mal formé, prix négatif ou à 3 décimales, TVA hors de 0 à 100, champ inconnu, `null` sur un champ obligatoire |
 | `429` | Trop d'échecs de connexion : 5 en 15 minutes sur un e-mail (épisode 10) | `POST /api/auth/connexion` |
+| `503` | Trop de mots de passe à vérifier en même temps : 4 calculs à la fois, 10 secondes d'attente au plus, puis « réessayez », avec l'en-tête `Retry-After: 5` (épisode 18, voir [`revue-de-code.md`](revue-de-code.md)) | une rafale de `POST /api/auth/connexion` |
 
 ## Les règles métier
 
