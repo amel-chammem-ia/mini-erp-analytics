@@ -241,7 +241,7 @@ class Connexion(BaseModel):
 
 class Jeton(BaseModel):
     access_token: str
-    token_type: Literal["bearer"] = "bearer"
+    token_type: Literal["bearer"] = "bearer"  # noqa: S105 (le type du jeton, pas un mot de passe)
     expire_dans: int  # secondes
 
 

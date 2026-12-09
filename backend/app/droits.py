@@ -4,6 +4,7 @@ Une seule source de vérité, lisible par un humain et vérifiée par les tests.
 Les rôles viennent du cahier des charges (section 3). Les droits des ventes et du stock
 sont déjà décidés ici ; leurs routes arrivent aux épisodes 11 et 12.
 """
+from collections.abc import Mapping
 
 ROLES = ("commercial", "vendeur", "magasinier", "manager", "dirigeant", "administrateur")
 
@@ -47,3 +48,16 @@ def a_le_droit(role: str, droit: str) -> bool:
 def droits_du_role(role: str) -> list[str]:
     """La liste des droits d'un rôle, triée : renvoyée par /api/auth/moi pour l'interface."""
     return sorted(droit for droit, roles in DROITS.items() if role in roles)
+
+
+def se_retire_ses_droits(changements: Mapping[str, object]) -> bool:
+    """Garde-fou (épisode 10, sorti de la route à l'épisode 18) : ces changements, appliqués à son
+    propre compte, retireraient-ils à l'administrateur ses droits ?
+
+    Oui s'il se désactive, ou s'il demande un autre rôle. Un champ absent ne change rien :
+    l'administrateur peut toujours modifier son nom ou son mot de passe.
+    Sans ce garde-fou, l'application pourrait se retrouver sans aucun administrateur.
+    """
+    if changements.get("actif") is False:
+        return True
+    return "role" in changements and changements["role"] != "administrateur"

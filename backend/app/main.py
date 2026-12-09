@@ -4,13 +4,13 @@ Documentation interactive générée par FastAPI : http://localhost:8000/docs
 """
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from . import database
 from .config import get_settings
 from .routers import auth, clients, partages, produits, statistiques, stock, utilisateurs, ventes
-from .securite import verifier_secret
+from .securite import ServeurOccupe, verifier_secret
 
 
 @asynccontextmanager
@@ -34,6 +34,16 @@ app.include_router(ventes.router)
 app.include_router(stock.router)
 app.include_router(statistiques.router)
 app.include_router(partages.router)
+
+# Secondes à attendre avant de réessayer, quand trop de mots de passe sont vérifiés en même temps.
+REESSAYER_DANS = 5
+
+
+@app.exception_handler(ServeurOccupe)
+async def serveur_occupe(_requete: Request, erreur: ServeurOccupe) -> JSONResponse:
+    """Épisode 18 : la porte des calculs scrypt est pleine. On répond vite au lieu de saturer la mémoire."""
+    return JSONResponse({"detail": str(erreur)}, status_code=503,
+                        headers={"Retry-After": str(REESSAYER_DANS)})
 
 
 @app.get("/api/health", tags=["Santé"])
