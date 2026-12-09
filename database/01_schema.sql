@@ -1,4 +1,4 @@
--- Mini-ERP Analytics · schéma de la base (épisode 7, utilisateurs : 10, factures : 11, stock : 12)
+-- Mini-ERP Analytics · schéma de la base (épisode 7, utilisateurs : 10, factures : 11, stock : 12, partages : 17)
 -- Relançable sans erreur : chaque objet n'est créé que s'il n'existe pas encore.
 
 -- Obligatoire pour l'index filtré de l'épisode 11 (sqlcmd le désactive par défaut).
@@ -128,6 +128,27 @@ CREATE TABLE dbo.compteurs_factures (
 );
 GO
 
+-- Liens de partage des analyses (épisode 17) -----------------------------
+-- La base garde l'empreinte SHA-256 du jeton (64 caractères hexadécimaux), jamais le jeton :
+-- une copie de la table ne donne aucun lien valable.
+-- contenu : la photo JSON des chiffres au moment du partage ; le lien montre toujours les mêmes.
+-- Dates en UTC, comme le reste de la base. Un lien dure au plus 30 jours.
+IF OBJECT_ID(N'dbo.partages', N'U') IS NULL
+CREATE TABLE dbo.partages (
+    id               INT IDENTITY(1, 1) NOT NULL CONSTRAINT pk_partages PRIMARY KEY,
+    empreinte_jeton  CHAR(64)      NOT NULL CONSTRAINT uq_partages_empreinte UNIQUE,
+    debut            DATE          NOT NULL,
+    fin              DATE          NOT NULL,
+    contenu          NVARCHAR(MAX) NOT NULL CONSTRAINT ck_partages_contenu CHECK (ISJSON(contenu) = 1),
+    utilisateur_id   INT           NOT NULL CONSTRAINT fk_partages_utilisateur REFERENCES dbo.utilisateurs (id),
+    cree_le          DATETIME2(0)  NOT NULL,
+    expire_le        DATETIME2(0)  NOT NULL,
+    revoque_le       DATETIME2(0)  NULL,
+    CONSTRAINT ck_partages_periode CHECK (fin >= debut),
+    CONSTRAINT ck_partages_expiration CHECK (expire_le > cree_le AND expire_le <= DATEADD(DAY, 30, cree_le))
+);
+GO
+
 -- Index sur les colonnes filtrées ou jointes souvent --------------------
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_ventes_date' AND object_id = OBJECT_ID(N'dbo.ventes'))
     CREATE INDEX ix_ventes_date ON dbo.ventes (date_vente) INCLUDE (statut, total_ht);
@@ -140,4 +161,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_mouvements_produit_da
 -- Épisode 11 · numéro de facture unique, une fois attribué (index filtré : les brouillons n'en ont pas).
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ux_ventes_numero_facture' AND object_id = OBJECT_ID(N'dbo.ventes'))
     CREATE UNIQUE INDEX ux_ventes_numero_facture ON dbo.ventes (numero_facture) WHERE numero_facture IS NOT NULL;
+-- Épisode 17 · « mes liens de partage », les plus récents d'abord.
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_partages_utilisateur' AND object_id = OBJECT_ID(N'dbo.partages'))
+    CREATE INDEX ix_partages_utilisateur ON dbo.partages (utilisateur_id, cree_le);
 GO
