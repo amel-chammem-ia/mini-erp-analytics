@@ -37,7 +37,7 @@ docker compose exec api python -m app.creer_admin admin@votre-entreprise.fr "Pr�
 - Tests de l'API : `docker compose exec api pytest`
 - Tests de l'interface : `docker compose exec web npm test`
 
-Le premier lancement télécharge les images (celle de SQL Server dépasse 1 Go) : comptez quelques minutes. Au démarrage, le service `db-init` crée la base `MiniERP` et charge des données de test fictives. L'architecture est décrite dans [`docs/architecture.md`](docs/architecture.md), la base dans [`docs/base-de-donnees.md`](docs/base-de-donnees.md), l'API dans [`docs/api.md`](docs/api.md), la méthode de test et de débogage dans [`docs/debogage.md`](docs/debogage.md), la connexion et les droits par rôle dans [`docs/droits.md`](docs/droits.md), les ventes et les factures dans [`docs/factures.md`](docs/factures.md), le stock et ses alertes dans [`docs/stock.md`](docs/stock.md), l'interface dans [`docs/interface.md`](docs/interface.md), les écrans métier dans [`docs/ecrans.md`](docs/ecrans.md), les analyses dans [`docs/analyses.md`](docs/analyses.md), le tableau de bord dans [`docs/tableaux-de-bord.md`](docs/tableaux-de-bord.md).
+Le premier lancement télécharge les images (celle de SQL Server dépasse 1 Go) : comptez quelques minutes. Au démarrage, le service `db-init` crée la base `MiniERP` et charge des données de test fictives. L'architecture est décrite dans [`docs/architecture.md`](docs/architecture.md), la base dans [`docs/base-de-donnees.md`](docs/base-de-donnees.md), l'API dans [`docs/api.md`](docs/api.md), la méthode de test et de débogage dans [`docs/debogage.md`](docs/debogage.md), la connexion et les droits par rôle dans [`docs/droits.md`](docs/droits.md), les ventes et les factures dans [`docs/factures.md`](docs/factures.md), le stock et ses alertes dans [`docs/stock.md`](docs/stock.md), l'interface dans [`docs/interface.md`](docs/interface.md), les écrans métier dans [`docs/ecrans.md`](docs/ecrans.md), les analyses dans [`docs/analyses.md`](docs/analyses.md), le tableau de bord dans [`docs/tableaux-de-bord.md`](docs/tableaux-de-bord.md), le partage et l'export PDF dans [`docs/partage.md`](docs/partage.md).
 
 ## La méthode : le cycle du développeur prompt engineer
 
@@ -64,7 +64,7 @@ L'IA écrit vite. Vous restez l'architecte et le garant de la qualité.
 | 14 | [Les écrans métier](https://youtu.be/oW_MDKZxpfs) · clients, produits, ventes, stock : l'API calcule, un formulaire = un envoi | [`prompts/episode-14.md`](prompts/episode-14.md) |
 | 15 | [Les analyses SQL](https://youtu.be/sOXo-gJ89xw) · meilleurs clients, ventes par produit, rotation du stock : un indicateur, un grain | [`prompts/episode-15.md`](prompts/episode-15.md) |
 | 16 | [Les tableaux de bord](https://youtu.be/FYDQzkq3S1s) · indicateurs, graphiques et filtres : une seule période, des barres qui partent de zéro | [`prompts/episode-16.md`](prompts/episode-16.md) |
-| 17 | Partage des analyses | à venir |
+| 17 | [Le partage des analyses](https://youtu.be/ubWk8GYOLS0) · liens de partage et export PDF : un lien qui ne se devine pas, une photo qui ne glisse pas | [`prompts/episode-17.md`](prompts/episode-17.md) |
 | 18 | Qualité et revue de code | à venir |
 | 19 | Mise en production | à venir |
 | 20 | Examen final et certification | à venir |
