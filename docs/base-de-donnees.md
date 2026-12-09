@@ -15,6 +15,7 @@ clients 1 ───< ventes 1 ───< lignes_vente >─── 1 produits
 | `ventes` | Les commandes | numéro unique, statut `brouillon`, `validee` ou `annulee` ; numéro de facture unique une fois attribué (épisode 11) |
 | `lignes_vente` | Le détail de chaque vente | quantité > 0, un produit une seule fois par vente, suppression en cascade avec la vente |
 | `mouvements_stock` | L'historique des entrées et sorties | type `entree` ou `sortie`, quantité > 0 ; auteur et stock après le mouvement (épisode 12) |
+| `partages` | Les liens de partage des analyses (épisode 17) | l'empreinte SHA-256 du jeton (jamais le jeton), la période, la photo JSON des chiffres, l'auteur, la création, l'expiration (30 jours au plus) et la révocation |
 | `compteurs_factures` | Le dernier numéro de facture de chaque année (épisode 11) | un compteur par année, jamais négatif |
 | `utilisateurs` | Les comptes de connexion (épisode 10) | e-mail unique, rôle contrôlé, empreinte du mot de passe uniquement |
 

@@ -39,6 +39,12 @@ Toutes les routes, sauf `/api/health` et `/api/auth/connexion`, exigent l'en-tê
 | `GET` | `/api/statistiques/meilleurs-clients` | Meilleurs clients de la période (`debut`, `fin`, `limite`) : CA HT, ventes, panier moyen, part du CA (épisode 15) | `statistiques:lire` | 200, 422 |
 | `GET` | `/api/statistiques/ventes-par-produit` | Quantités et CA HT par produit sur la période (épisode 15) | `statistiques:lire` | 200, 422 |
 | `GET` | `/api/statistiques/rotation-stock` | Rotation et couverture du stock sur la période (épisode 15) | `statistiques:lire` | 200, 422 |
+| `GET` | `/api/statistiques/rapport.pdf` | Le rapport PDF de la période (`debut`, `fin`) : période, heure d'arrêt des chiffres, auteur (épisode 17) | `statistiques:partager` | 200, 422 |
+| `POST` | `/api/partages` | Créer un lien de partage : `debut`, `fin` (dates absolues), `duree_jours` (1 à 30, 7 par défaut). La photo des chiffres est prise maintenant ; le jeton n'est renvoyé qu'ici (épisode 17) | `statistiques:partager` | 201, 422 |
+| `GET` | `/api/partages` | Mes liens, sans leurs jetons, avec leur état (`valide`, `expire`, `revoque`) | `statistiques:partager` | 200 |
+| `DELETE` | `/api/partages/{id}` | Révoquer un de mes liens | `statistiques:partager` | 204, 404 |
+| `GET` | `/api/partages/tableau` | **Sans connexion** : la photo d'un lien. Le jeton dans l'en-tête `X-Jeton-Partage`, jamais dans l'adresse | aucun (le jeton) | 200, 404, 410 |
+| `GET` | `/api/partages/rapport.pdf` | **Sans connexion** : le PDF d'un lien, avec sa date d'expiration | aucun (le jeton) | 200, 404, 410 |
 
 Une page de résultats a toujours la même forme :
 

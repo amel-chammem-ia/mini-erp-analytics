@@ -19,6 +19,7 @@ Mise en place à l'épisode 10 (cahier des charges : US-09 et exigence de sécur
 | `stock:lire` (ép. 12) | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `stock:ecrire` (ép. 12) | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ |
 | `statistiques:lire` | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
+| `statistiques:partager` (ép. 17) | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
 | `utilisateurs:gerer` | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 
 La matrice vit dans un seul fichier, [`backend/app/droits.py`](../backend/app/droits.py), et chaque route déclare le droit qu'elle exige :

@@ -22,6 +22,8 @@ Pourquoi la règle 2 : un bouton qui reste actif pendant l'envoi envoie deux req
 | Vente | `#/ventes/12` | Lignes, TVA par taux, totaux ; valider et facturer, annuler un brouillon, télécharger la facture PDF | lire : `ventes:lire` · valider : `ventes:valider` · annuler : `ventes:ecrire` |
 | Stock | `#/stock` | Produits à réapprovisionner ; entrée ou sortie manuelle ; historique des mouvements | lire : `stock:lire` · mouvement : `stock:ecrire` |
 | Tableau de bord | `#/tableau-de-bord?debut=…&fin=…` | Indicateurs, CA par mois, meilleurs clients, produits, rotation du stock, sur une même période (épisode 16, voir [`tableaux-de-bord.md`](tableaux-de-bord.md)) | `statistiques:lire` |
+| Partager, exporter | boutons du tableau de bord | Exporter la période en PDF ; créer un lien de 1, 7 ou 30 jours, le copier ; révoquer un lien depuis « Mes liens » (épisode 17, voir [`partage.md`](partage.md)) | `statistiques:partager` |
+| Lien de partage | `#/partage/<jeton>` | **Sans compte, sans menu, en lecture seule** : les chiffres du lien, sa période, son auteur, sa date d'expiration ; télécharger le PDF | aucun : le jeton du lien |
 
 Comme pour le menu (épisode 13), un bouton n'apparaît que si l'API a donné le droit correspondant (`GET /api/auth/moi`), et l'API revérifie chaque requête.
 
