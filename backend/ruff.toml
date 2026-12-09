@@ -1,0 +1,21 @@
+# Épisode 18 : le linter du projet. Lancer : docker compose exec api ruff check
+#
+# Avec toutes les règles de ruff, le code de l'épisode 17 donnait 2 544 remarques (ruff 0.16.9) : lignes,
+# annotations, docstrings… et aucune sur le vrai risque de l'épisode. Ici, peu de familles de règles,
+# choisies : chacune vise un bug ou une faille. Le résultat attendu est zéro alerte, pour qu'une
+# nouvelle alerte se voie et se lise.
+target-version = "py312"
+line-length = 120
+
+[lint]
+select = [
+    "F",                # Pyflakes : nom inconnu, import inutile, variable jamais lue
+    "E4", "E7", "E9",   # erreurs d'import, d'instruction et de syntaxe (pas de règle de mise en page)
+    "B",                # flake8-bugbear : argument par défaut mutable, except trop large, etc.
+    "S",                # flake8-bandit : sécurité (SQL construit à la main, secret en dur, eval…)
+    "PLE",              # Pylint : erreurs seulement
+]
+
+[lint.per-file-ignores]
+# Dans les tests, assert est l'outil de travail, et les secrets sont des faux.
+"tests/**" = ["S101", "S105", "S106"]

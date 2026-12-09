@@ -9,3 +9,6 @@ reportlab>=4.2,<6.0  # factures PDF (épisode 11)
 # Tests
 pytest>=8.0
 httpx>=0.27
+
+# Qualité (épisode 18) : docker compose exec api ruff check
+ruff>=0.6
