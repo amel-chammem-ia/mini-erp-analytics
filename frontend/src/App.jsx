@@ -1,9 +1,11 @@
 import Layout from './composants/Layout.jsx'
 import { useChemin } from './hooks/useChemin.js'
 import { PAGE_ACCUEIL, accesPage, trouverPage } from './lib/navigation.js'
+import { lireCheminPartage } from './lib/partage.js'
 import Accueil from './pages/Accueil.jsx'
 import Clients from './pages/Clients.jsx'
 import Connexion from './pages/Connexion.jsx'
+import LienPartage from './pages/LienPartage.jsx'
 import { EnConstruction, Interdit, Introuvable } from './pages/Messages.jsx'
 import NouvelleVente from './pages/NouvelleVente.jsx'
 import Produits from './pages/Produits.jsx'
@@ -34,6 +36,10 @@ function Page({ chemin }) {
 function Application() {
   const { etat, utilisateur } = useSession()
   const chemin = useChemin()
+
+  // Un lien de partage (épisode 17) s'ouvre sans compte, et sans le menu de l'application.
+  const partage = lireCheminPartage(chemin)
+  if (partage) return <LienPartage key={chemin} jeton={partage.jeton} />
 
   if (etat === 'chargement') return <p className="chargement">Chargement…</p>
   // Déconnecté : l'écran de connexion, quelle que soit l'adresse. L'adresse est gardée

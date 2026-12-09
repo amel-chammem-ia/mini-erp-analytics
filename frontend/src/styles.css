@@ -810,3 +810,101 @@ button.fermer {
   background: var(--vert);
   border-radius: 6px;
 }
+
+/* Partage des analyses (épisode 17) */
+.titre-page .bandeau {
+  margin: 0;
+}
+
+.durees {
+  display: flex;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+}
+
+.durees legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.lien-cree {
+  margin-top: 18px;
+}
+
+.lien-cree label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.copie {
+  display: flex;
+  gap: 8px;
+}
+
+.copie input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 13px;
+}
+
+.mes-liens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.mes-liens li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--fond);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.mes-liens li > span:first-child {
+  flex: 1;
+}
+
+button.petit {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* La page publique d'un lien : sans menu, en lecture seule. */
+.page-partage {
+  min-height: 100vh;
+}
+
+.entete-partage {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: var(--encre);
+  color: #fff;
+}
+
+.entete-partage .discret {
+  color: #c9cbe0;
+}
+
+.contenu-partage {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 32px 40px;
+}
+
+.periode-partage {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
