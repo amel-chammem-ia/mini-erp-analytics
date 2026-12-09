@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
 
 from ..acces import autoriser
+from ..droits import se_retire_ses_droits
 from ..models import Utilisateur
 from ..schemas import Page, UtilisateurCreation, UtilisateurLecture, UtilisateurModification
 from ..securite import hacher_mot_de_passe
@@ -48,11 +49,9 @@ def modifier_utilisateur(utilisateur_id: int, donnees: UtilisateurModification,
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Compte introuvable")
     changements = donnees.model_dump(exclude_unset=True)
 
-    # Garde-fou : un administrateur ne peut pas se retirer ses propres droits ni se désactiver,
-    # sinon l'application pourrait se retrouver sans aucun administrateur.
-    if utilisateur.id == admin.id and (
-        changements.get("actif") is False or changements.get("role", "administrateur") != "administrateur"
-    ):
+    # Garde-fou : un administrateur ne peut pas se retirer ses propres droits ni se désactiver
+    # (règle et tests dans droits.py et tests/test_droits.py, épisode 18).
+    if utilisateur.id == admin.id and se_retire_ses_droits(changements):
         raise HTTPException(status.HTTP_409_CONFLICT,
                             "Vous ne pouvez pas retirer vos propres droits d'administrateur")
 
