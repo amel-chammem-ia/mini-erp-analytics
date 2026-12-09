@@ -3,17 +3,18 @@
 Les requêtes lisent les lignes au bon grain ; les calculs se font dans app/statistiques.py,
 qui se teste sans base. Les mêmes analyses existent en SQL dans database/requetes/.
 """
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import select
 
 from ..acces import autoriser
-from ..models import Client, LigneVente, MouvementStock, Produit, Vente
+from ..models import Client, LigneVente, MouvementStock, Produit, Utilisateur, Vente
 from ..schemas import CaMois, Indicateurs, MeilleurClient, RotationProduit, VentesProduit
 from ..statistiques import (ca_par_mois, indicateurs, meilleurs_clients, nb_jours, periode_utc, rotation_stock,
                             ventes_par_produit)
+from ..rapport_pdf import Rapport, generer_rapport_pdf, nom_rapport
 from ..temps import FUSEAU_METIER
 from .commun import SessionDep
 
@@ -104,3 +105,30 @@ def lire_rotation_stock(session: SessionDep, debut: Debut = None, fin: Fin = Non
         .where(MouvementStock.date_mouvement >= debut_utc)
     ).all()
     return rotation_stock(produits, mouvements, debut_utc, fin_utc, nb_jours(debut, fin))
+
+
+def lire_tableau(session, debut: date, fin: date) -> dict:
+    """Les cinq blocs du tableau de bord pour une période fixée (épisode 17).
+
+    Les mêmes fonctions que les routes ci-dessus : la photo d'un partage et le PDF montrent
+    exactement les chiffres de l'écran.
+    """
+    return {
+        "indicateurs": lire_indicateurs(session, debut, fin),
+        "ca_par_mois": lire_ca_par_mois(session, debut, fin),
+        "meilleurs_clients": lire_meilleurs_clients(session, debut, fin, 5),
+        "ventes_par_produit": lire_ventes_par_produit(session, debut, fin),
+        "rotation_stock": lire_rotation_stock(session, debut, fin),
+    }
+
+
+@router.get("/rapport.pdf", summary="Rapport PDF des analyses de la période (épisode 17)",
+            response_class=Response, responses={200: {"content": {"application/pdf": {}}}})
+def telecharger_rapport(session: SessionDep, utilisateur: Annotated[Utilisateur, autoriser("statistiques:partager")],
+                        debut: Debut = None, fin: Fin = None):
+    """Le PDF porte la période, l'heure à laquelle les chiffres ont été arrêtés et le nom de la personne."""
+    debut, fin, _, _ = bornes(debut, fin)
+    rapport = Rapport(debut=debut, fin=fin, arrete_le=datetime.now(UTC), auteur=utilisateur.nom,
+                      tableau=lire_tableau(session, debut, fin))
+    return Response(generer_rapport_pdf(rapport), media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="{nom_rapport(debut, fin)}"'})
