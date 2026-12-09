@@ -1,15 +1,22 @@
-"""Tests du module securite : hachage, jetons, limite de tentatives (épisode 10).
+"""Tests du module securite : hachage, jetons, limite de tentatives (épisode 10),
+porte des calculs et mémoire du limiteur (épisode 18).
 
 Aucun serveur ni aucune base : ces tests tournent en une seconde.
 """
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 
 import jwt
 import pytest
 
 from app import securite
-from app.securite import (DUREE_JETON, JetonInvalide, LimiteurTentatives, creer_jeton,
-                          hacher_mot_de_passe, lire_jeton, verifier_mot_de_passe)
+from app.securite import (DUREE_JETON, HACHAGES_SIMULTANES, SCRYPT_N, SCRYPT_R, JetonInvalide,
+                          LimiteurTentatives, ServeurOccupe, creer_jeton, hacher_mot_de_passe, lire_jeton,
+                          memoire_scrypt, verifier_mot_de_passe)
+
+# Lus avant que la fixture n'allège scrypt : ce sont les paramètres de production.
+N_PRODUCTION, R_PRODUCTION = SCRYPT_N, SCRYPT_R
 
 SECRET = "secret-de-test-assez-long-pour-hs256-0123456789"
 
@@ -119,3 +126,91 @@ def test_une_connexion_reussie_remet_le_compteur_a_zero():
     limiteur.reinitialiser("lea@exemple.fr")
     limiteur.noter_echec("lea@exemple.fr", maintenant=1)
     assert not limiteur.est_bloque("lea@exemple.fr", maintenant=2)
+
+
+# Épisode 18 : une adresse sans échec récent est oubliée ---------------------------
+def test_consulter_une_adresse_ne_la_garde_pas_en_memoire():
+    limiteur = LimiteurTentatives()
+    for i in range(1000):
+        assert not limiteur.est_bloque(f"inconnu{i}@exemple.fr", maintenant=0)
+    assert limiteur.adresses_suivies() == 0
+
+
+def test_un_million_d_adresses_inventees_ne_restent_pas_en_memoire():
+    limiteur = LimiteurTentatives(max_echecs=5, fenetre_secondes=900)
+    for i in range(1000):
+        limiteur.noter_echec(f"inconnu{i}@exemple.fr", maintenant=i / 100)
+    assert limiteur.adresses_suivies() == 1000
+    limiteur.noter_echec("lea@exemple.fr", maintenant=1000)  # 16 minutes plus tard : le ménage passe
+    assert limiteur.adresses_suivies() == 1
+
+
+def test_le_menage_garde_les_echecs_recents():
+    limiteur = LimiteurTentatives(max_echecs=2, fenetre_secondes=900)
+    limiteur.noter_echec("lea@exemple.fr", maintenant=0)
+    limiteur.noter_echec("paul@exemple.fr", maintenant=500)
+    limiteur.noter_echec("paul@exemple.fr", maintenant=950)  # ménage : Léa est oubliée, Paul reste
+    assert limiteur.adresses_suivies() == 1
+    assert limiteur.est_bloque("paul@exemple.fr", maintenant=951)
+
+
+# Épisode 18 : la porte des calculs scrypt ------------------------------------------
+def test_un_calcul_scrypt_reserve_128_mio():
+    assert memoire_scrypt(N_PRODUCTION, R_PRODUCTION) == 128 * 2**20
+
+
+def test_la_porte_borne_la_memoire_a_512_mio():
+    assert HACHAGES_SIMULTANES * memoire_scrypt(N_PRODUCTION, R_PRODUCTION) <= 512 * 2**20
+
+
+@pytest.fixture
+def scrypt_compte(monkeypatch):
+    """Remplace scrypt par un calcul lent qui note combien de calculs tournent en même temps."""
+    etat = {"en_cours": 0, "maximum": 0}
+    verrou = threading.Lock()
+
+    def scrypt_lent(*_args, **_kwargs):
+        with verrou:
+            etat["en_cours"] += 1
+            etat["maximum"] = max(etat["maximum"], etat["en_cours"])
+        time.sleep(0.05)
+        with verrou:
+            etat["en_cours"] -= 1
+        return b"\0" * 32
+
+    monkeypatch.setattr(securite.hashlib, "scrypt", scrypt_lent)
+    return etat
+
+
+def test_quarante_connexions_simultanees_passent_quatre_par_quatre(scrypt_compte):
+    fils = [threading.Thread(target=verifier_mot_de_passe, args=("essai", hacher_mot_de_passe("x")))
+            for _ in range(40)]
+    for fil in fils:
+        fil.start()
+    for fil in fils:
+        fil.join()
+    assert scrypt_compte["maximum"] == HACHAGES_SIMULTANES
+
+
+def test_porte_pleine_trop_longtemps_le_serveur_dit_occupe(monkeypatch):
+    monkeypatch.setattr(securite, "_porte", threading.BoundedSemaphore(1))
+    monkeypatch.setattr(securite, "ATTENTE_MAX_SECONDES", 0.05)
+    securite._porte.acquire()  # un calcul en cours qui ne finit pas
+    try:
+        with pytest.raises(ServeurOccupe):
+            hacher_mot_de_passe("Printemps-2026!")
+    finally:
+        securite._porte.release()
+    assert hacher_mot_de_passe("Printemps-2026!").startswith("scrypt$")  # la porte est libre
+
+
+def test_un_calcul_qui_echoue_rend_sa_place():
+    # Paramètres absurdes dans une empreinte : scrypt refuse (mémoire), la vérification renvoie False…
+    empreinte = "scrypt$1073741824$8$1$c2Vs$Y2xl"
+    for _ in range(HACHAGES_SIMULTANES + 2):
+        assert not verifier_mot_de_passe("essai", empreinte)
+    # … et la porte n'a perdu aucune place.
+    places = [securite._porte.acquire(blocking=False) for _ in range(HACHAGES_SIMULTANES)]
+    for _ in places:
+        securite._porte.release()
+    assert all(places)

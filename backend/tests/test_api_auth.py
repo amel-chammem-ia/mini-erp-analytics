@@ -1,13 +1,15 @@
-"""Tests de la connexion et des droits par l'API (épisode 10).
+"""Tests de la connexion et des droits par l'API (épisode 10, compléments de l'épisode 18).
 
 À lancer dans le conteneur :  docker compose exec api pytest
 """
+import threading
 from datetime import datetime, timedelta, timezone
 
 import pytest
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
+from app import securite
 from app.creer_admin import creer_administrateur
 from app.models import Utilisateur
 from app.securite import creer_jeton, verifier_mot_de_passe
@@ -72,6 +74,22 @@ def test_trop_de_tentatives(anonyme, creer_compte):
         assert se_connecter(anonyme, "lea@exemple.fr", "essai-au-hasard").status_code == 401
     # Même avec le bon mot de passe : le compte est bloqué pendant 15 minutes.
     assert se_connecter(anonyme, "lea@exemple.fr").status_code == 429
+
+
+def test_trop_de_connexions_en_meme_temps_503(anonyme, creer_compte, monkeypatch):
+    """Épisode 18 : la porte des calculs scrypt est pleine trop longtemps, l'API répond 503 sans attendre."""
+    creer_compte("vendeur", "lea@exemple.fr")
+    monkeypatch.setattr(securite, "_porte", threading.BoundedSemaphore(1))
+    monkeypatch.setattr(securite, "ATTENTE_MAX_SECONDES", 0.05)
+    securite._porte.acquire()  # un calcul en cours qui ne finit pas
+    try:
+        reponse = se_connecter(anonyme, "lea@exemple.fr")
+    finally:
+        securite._porte.release()
+    assert reponse.status_code == 503
+    assert reponse.headers["Retry-After"] == "5"
+    # Ce n'était pas un échec de mot de passe : il ne compte pas dans la limite des tentatives.
+    assert se_connecter(anonyme, "lea@exemple.fr").status_code == 200
 
 
 # Jeton -------------------------------------------------------------------------
@@ -181,6 +199,13 @@ def test_l_administrateur_ne_peut_pas_se_retirer_ses_droits(api):
     moi = api.get("/api/auth/moi").json()
     for changement in ({"role": "vendeur"}, {"actif": False}):
         assert api.patch(f"/api/utilisateurs/{moi['id']}", json=changement).status_code == 409
+
+
+def test_l_administrateur_peut_changer_son_propre_nom(api):
+    """Épisode 18 : le test précédent ne vérifie que les interdictions. Celui-ci fige ce qui est permis."""
+    moi = api.get("/api/auth/moi").json()
+    reponse = api.patch(f"/api/utilisateurs/{moi['id']}", json={"nom": "Amel C."})
+    assert reponse.status_code == 200 and reponse.json()["nom"] == "Amel C."
 
 
 def test_lister_les_comptes(api, creer_compte):
