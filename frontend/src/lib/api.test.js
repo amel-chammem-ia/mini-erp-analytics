@@ -109,3 +109,31 @@ test('sans session, aucune en-tête Authorization', async () => {
   await client.get('/api/health')
   assert.equal(fetch.appels[0].headers.Authorization, undefined)
 })
+
+// Épisode 17 : les liens de partage -------------------------------------------
+
+test("un lien de partage part sans session, avec son jeton dans l'en-tête et pas dans l'adresse", async () => {
+  const { client, fetch } = api(200, { debut: '2026-09-10' })
+  const jeton = 'J'.repeat(43)
+  await client.lirePartage(jeton)
+  const appel = fetch.appels[0]
+  assert.equal(appel.chemin, '/api/partages/tableau')
+  assert.equal(appel.headers['X-Jeton-Partage'], jeton)
+  assert.equal(appel.headers.Authorization, undefined) // même connecté : le lien ne porte pas la session
+  assert.ok(!appel.chemin.includes(jeton))
+})
+
+test("un lien expiré ou révoqué (410) n'ouvre pas l'écran de connexion", async () => {
+  const { client, expirations } = api(410, { detail: "Ce lien de partage n'est plus valable : il a expiré ou il a été révoqué" })
+  await assert.rejects(client.lirePartage('J'.repeat(43)), (e) => e.type === 'requete' && e.statut === 410)
+  assert.equal(expirations(), 0)
+})
+
+test('le PDF d\'un lien arrive en fichier, avec le jeton du lien', async () => {
+  const fetch = async (chemin, options) => ({ ok: true, status: 200, blob: async () => ({ chemin, options }) })
+  const client = creerApi({ fetch, lireJeton: () => 'jeton-de-test', surSessionExpiree: () => {} })
+  const fichier = await client.telechargerPartage('J'.repeat(43))
+  assert.equal(fichier.chemin, '/api/partages/rapport.pdf')
+  assert.equal(fichier.options.headers['X-Jeton-Partage'], 'J'.repeat(43))
+  assert.equal(fichier.options.headers.Authorization, undefined)
+})
