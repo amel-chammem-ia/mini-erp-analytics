@@ -58,8 +58,8 @@ async function lireCorps(reponse) {
 }
 
 export function creerApi({ fetch, lireJeton, surSessionExpiree }) {
-  async function requete(methode, chemin, corps, { sansJeton = false, fichier = false } = {}) {
-    const entetes = { Accept: fichier ? '*/*' : 'application/json' }
+  async function requete(methode, chemin, corps, { sansJeton = false, fichier = false, enTetes = {} } = {}) {
+    const entetes = { Accept: fichier ? '*/*' : 'application/json', ...enTetes }
     if (corps !== undefined) entetes['Content-Type'] = 'application/json'
     const jeton = sansJeton ? null : lireJeton()
     if (jeton) entetes.Authorization = `Bearer ${jeton}`
@@ -101,6 +101,15 @@ export function creerApi({ fetch, lireJeton, surSessionExpiree }) {
     supprimer: (chemin) => requete('DELETE', chemin),
     /** Un fichier (la facture PDF) : le jeton part dans l'en-tête, jamais dans l'adresse. */
     telecharger: (chemin) => requete('GET', chemin, undefined, { fichier: true }),
+    /**
+     * Un lien de partage (épisode 17) : sans session, le jeton du lien dans l'en-tête X-Jeton-Partage,
+     * jamais dans l'adresse. 404 : lien introuvable ; 410 : lien expiré ou révoqué.
+     */
+    lirePartage: (jeton) =>
+      requete('GET', '/api/partages/tableau', undefined, { sansJeton: true, enTetes: { 'X-Jeton-Partage': jeton } }),
+    telechargerPartage: (jeton) =>
+      requete('GET', '/api/partages/rapport.pdf', undefined,
+        { sansJeton: true, fichier: true, enTetes: { 'X-Jeton-Partage': jeton } }),
     /** La connexion part sans jeton : un 401 y veut dire « identifiants incorrects », pas « session expirée ». */
     connexion: (email, motDePasse) =>
       requete('POST', '/api/auth/connexion', { email, mot_de_passe: motDePasse }, { sansJeton: true }),
