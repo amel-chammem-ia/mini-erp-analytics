@@ -1,8 +1,9 @@
 """Modèles SQLAlchemy : le reflet Python des tables de database/01_schema.sql (épisode 7)."""
-from datetime import datetime
+from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, String, Unicode, UniqueConstraint, func, text
+from sqlalchemy import (CheckConstraint, Date, DateTime, ForeignKey, Index, Numeric, String, Unicode, UnicodeText,
+                        UniqueConstraint, func, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 CENTIME = Decimal("0.01")
@@ -154,3 +155,29 @@ class Utilisateur(Base):
     role: Mapped[str] = mapped_column(Unicode(20))
     actif: Mapped[bool] = mapped_column(default=True)
     cree_le: Mapped[datetime] = mapped_column(DateTime, server_default=func.current_timestamp())
+
+
+class Partage(Base):
+    """Un lien de partage des analyses (épisode 17), voir app/partage.py.
+
+    La base garde l'empreinte SHA-256 du jeton, jamais le jeton. contenu est la photo des chiffres
+    au moment du partage (JSON) : le lien montre toujours les mêmes, même si une vente change ensuite.
+    Les dates sont en UTC, sans fuseau, comme le reste de la base.
+    """
+    __tablename__ = "partages"
+    __table_args__ = (
+        CheckConstraint("fin >= debut", name="ck_partages_periode"),
+        Index("ix_partages_utilisateur", "utilisateur_id", "cree_le"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    empreinte_jeton: Mapped[str] = mapped_column(String(64), unique=True)
+    debut: Mapped[date] = mapped_column(Date)
+    fin: Mapped[date] = mapped_column(Date)
+    contenu: Mapped[str] = mapped_column(UnicodeText)
+    utilisateur_id: Mapped[int] = mapped_column(ForeignKey("utilisateurs.id"))
+    cree_le: Mapped[datetime] = mapped_column(DateTime)
+    expire_le: Mapped[datetime] = mapped_column(DateTime)
+    revoque_le: Mapped[datetime | None] = mapped_column(DateTime)
+
+    utilisateur: Mapped["Utilisateur"] = relationship()

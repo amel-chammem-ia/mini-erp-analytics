@@ -175,6 +175,56 @@ class RotationProduit(BaseModel):
     couverture_jours: int | None
 
 
+# Partage des analyses (épisode 17) -------------------------------------------
+class PartageCreation(BaseModel):
+    """Deux dates absolues, jamais « les 90 derniers jours » : un partage est une photo."""
+    model_config = ConfigDict(extra="forbid")
+    debut: date
+    fin: date
+    duree_jours: Annotated[int, Field(ge=1, le=30)] = 7
+
+
+class PartageCree(BaseModel):
+    """La réponse de la création : le seul endroit où le jeton apparaît, une seule fois."""
+    id: int
+    jeton: str
+    debut: date
+    fin: date
+    cree_le: HorodatageUTC
+    expire_le: HorodatageUTC
+
+
+class PartageLecture(BaseModel):
+    """Un lien dans la liste « mes partages » : sans son jeton, que la base ne connaît pas."""
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    debut: date
+    fin: date
+    cree_le: HorodatageUTC
+    expire_le: HorodatageUTC
+    revoque_le: HorodatageUTC | None
+    etat: Literal["valide", "expire", "revoque"]
+
+
+class TableauAnalyses(BaseModel):
+    """Les cinq blocs du tableau de bord pour une période."""
+    indicateurs: Indicateurs
+    ca_par_mois: list[CaMois]
+    meilleurs_clients: list[MeilleurClient]
+    ventes_par_produit: list[VentesProduit]
+    rotation_stock: list[RotationProduit]
+
+
+class TableauPartage(BaseModel):
+    """Ce que voit la personne qui ouvre un lien : la photo, et de quand elle date."""
+    debut: date
+    fin: date
+    partage_par: str
+    cree_le: HorodatageUTC
+    expire_le: HorodatageUTC
+    tableau: TableauAnalyses
+
+
 # Connexion et comptes (épisode 10) -------------------------------------------
 Role = Literal["commercial", "vendeur", "magasinier", "manager", "dirigeant", "administrateur"]
 # 12 caractères minimum (recommandation de l'ANSSI pour un mot de passe seul) ;

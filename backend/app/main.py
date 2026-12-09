@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 from . import database
 from .config import get_settings
-from .routers import auth, clients, produits, statistiques, stock, utilisateurs, ventes
+from .routers import auth, clients, partages, produits, statistiques, stock, utilisateurs, ventes
 from .securite import verifier_secret
 
 
@@ -33,6 +33,7 @@ app.include_router(produits.router)
 app.include_router(ventes.router)
 app.include_router(stock.router)
 app.include_router(statistiques.router)
+app.include_router(partages.router)
 
 
 @app.get("/api/health", tags=["Santé"])

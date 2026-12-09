@@ -26,6 +26,8 @@ DROITS: dict[str, frozenset[str]] = {
     "stock:ecrire": frozenset({"magasinier", "administrateur"}),
     # Analyses
     "statistiques:lire": frozenset({"manager", "dirigeant", "administrateur"}),
+    # Partage des analyses (épisode 17) : créer un lien ou exporter, c'est faire sortir des chiffres.
+    "statistiques:partager": frozenset({"manager", "dirigeant", "administrateur"}),
     # Comptes
     "utilisateurs:gerer": frozenset({"administrateur"}),
 }
